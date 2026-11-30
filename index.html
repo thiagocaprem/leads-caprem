@@ -409,6 +409,25 @@ th { font-size: .8rem; color: var(--muted); }
 tr.total td { font-weight: 700; border-top: 2px solid var(--line); }
 #view-consolidado .panel { align-content: start; }
 @media (max-width: 640px) { .cb-linha { grid-template-columns: minmax(0, 1fr) auto; } .cb-barra { grid-column: 1 / -1; grid-row: 2; } }
+/* Vendas Total: pizza (rosca) "Origem das vendas" */
+.pz { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 28px; align-items: center; }
+.pz-graf { position: relative; width: 240px; height: 240px; }
+.pz-graf svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.pz-graf circle { fill: none; stroke-width: 15; cursor: pointer; transition: opacity .15s, stroke-width .15s; }
+.pz-graf circle:hover, .pz-graf circle.sel { stroke-width: 18; }
+.pz.tem-sel circle:not(.sel) { opacity: .3; }
+.pz-meio { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; pointer-events: none; }
+.pz-meio strong { font-family: var(--font-display); font-size: 2rem; font-weight: 700; line-height: 1; }
+.pz-meio span { color: var(--muted); font-size: .8rem; }
+.pz-leg { display: grid; gap: 2px; }
+.pz-item { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 10px; align-items: center; font: inherit; color: inherit; text-align: left; background: none; border: 0; border-radius: 6px; padding: 6px 8px; cursor: pointer; }
+.pz-item:hover { background: var(--bg); }
+.pz-item.sel { background: var(--accent-soft); }
+.pz.tem-sel .pz-item:not(.sel) { opacity: .5; }
+.pz-item i { width: 12px; height: 12px; border-radius: 3px; }
+.pz-item .v { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); font-size: .85rem; white-space: nowrap; }
+.pz-item .v strong { color: var(--text, inherit); }
+@media (max-width: 640px) { .pz { grid-template-columns: 1fr; justify-items: center; } .pz-leg { width: 100%; } .pz-item .v { white-space: normal; } }
 
 /* ===== Tema CAPREM 2 (prévia 06/11/2026) =====
    Cor: topo em verde-noite da marca (igual aos painéis da TV), verde #126434 para ação, amarelo #E9C21C só no topo
@@ -488,6 +507,35 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, var(--surface)
 .assin-topo { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 4px 0 12px; }
 .assin-v { font-family: var(--font-display); font-weight: 700; font-size: 2rem; color: var(--accent); font-variant-numeric: tabular-nums; line-height: 1.1; }
 .assin-s { color: var(--muted); }
+.assin-det summary { cursor: pointer; color: var(--accent); font-weight: 600; padding: 4px 0; width: max-content; }
+.assin-det[open] summary { margin-bottom: 8px; }
+/* Vendas Total: House × Imobiliárias */
+.hp { display: grid; gap: 22px; }
+.hp-tit { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.hp-tit strong { font-family: var(--font-display); font-size: 1rem; }
+.hp-tit span { color: var(--muted); font-variant-numeric: tabular-nums; }
+.hp-barra { display: flex; gap: 3px; height: 46px; }
+.hp-barra > div { display: flex; align-items: center; padding: 0 14px; min-width: 0; color: #fff; font-weight: 700; white-space: nowrap; overflow: hidden; font-variant-numeric: tabular-nums; }
+.hp-barra > div:first-child { border-radius: 8px 0 0 8px; }
+.hp-barra > div:last-child { border-radius: 0 8px 8px 0; justify-content: flex-end; }
+.hp-barra > div:only-child { border-radius: 8px; }
+.hp-barra .h { background: var(--accent); }
+.hp-barra .p { background: var(--s4); color: #3a2800; }
+.hp-leg { display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; font-size: .9rem; }
+.hp-leg b { font-family: var(--font-display); font-size: 1.15rem; }
+.hp-leg .sub { display: block; }
+.hp-leg > div:last-child { text-align: right; }
+/* Vendas Total: resumo acima da pizza */
+.pz-resumo { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+.pz-resumo > div, .pz-resumo > button { flex: 1 1 140px; background: var(--bg); border-radius: 8px; padding: 10px 14px; border: 0; font: inherit; color: inherit; text-align: left; }
+.pz-resumo > button { cursor: pointer; box-shadow: inset 0 0 0 1px var(--line); }
+.pz-resumo > button:hover:not(.on):not(:disabled) { box-shadow: inset 0 0 0 2px var(--accent); }
+.pz-resumo > button:disabled { cursor: default; opacity: .6; }
+.pz-resumo strong { display: block; font-family: var(--font-display); font-size: 1.6rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.pz-resumo span { color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
+.pz-resumo > .on { background: var(--accent); box-shadow: none; }
+.pz-resumo > .on strong { color: #fff; }
+.pz-resumo > .on span { color: #d4e9db; }
 /* Vendas House: bloco "Vendido no período" no topo, separado da análise por safra */
 #hv-bloco, #vr-bloco { display: grid; gap: inherit; }
 #vr-bloco .hbar[data-k] { cursor: pointer; }
@@ -601,8 +649,8 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, var(--surface)
     <button type="button" role="tab" id="tab-vendas" data-v="vendas" aria-selected="false">Vendas House</button>
     <button type="button" role="tab" id="tab-parceiros" data-v="parceiros" aria-selected="false">Vendas Parceiros</button>
     <button type="button" role="tab" id="tab-visitas" data-v="visitas" aria-selected="false">Visitas</button>
+    <button type="button" role="tab" id="tab-consolidado" data-v="consolidado" aria-selected="false">Vendas Total</button>
     <button type="button" role="tab" id="tab-busca" data-v="busca" aria-selected="false">Buscar lead</button>
-    <button type="button" role="tab" id="tab-consolidado" data-v="consolidado" aria-selected="false">Consolidado</button>
   </nav>
 </div>
 <div class="wrap">
@@ -953,13 +1001,27 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, var(--surface)
     <section class="panel" id="c-assin" aria-label="Em assinatura">
       <div class="panel-head"><h2>Em assinatura agora</h2><p>Negócios na etapa Em Assinatura do funil Vendas, hoje (não segue o período)</p></div>
       <div class="assin-topo"><span class="assin-v" id="c-assin-v">—</span><span class="assin-s" id="c-assin-s"></span></div>
-      <div class="scroll"><table id="c-assin-lista"></table></div>
+      <details class="assin-det" id="c-assin-det"><summary id="c-assin-ver">Ver os negócios</summary>
+        <div class="scroll"><table id="c-assin-lista"></table></div>
+      </details>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Vendas</h2>
+        <div class="seg" id="c-hp-modo" role="group" aria-label="Mostrar em"><button type="button" data-v="un">Unidades</button><button type="button" data-v="vgv">VGV</button></div></div>
+      <div class="hp" id="c-hp"></div>
     </section>
 
     <section class="panel">
       <div class="panel-head"><h2>VGV por empreendimento</h2><p id="c-emp-sub">Vendas House e de parceiros no período</p></div>
       <div class="legend"><span><i style="background:var(--accent)"></i>Vendas House</span><span><i style="background:var(--s4)"></i>Vendas Parceiros</span></div>
       <div id="c-emps" class="cb-lista"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Origem das vendas</h2><p id="c-fontes-sub">Fonte de Origem do cliente, das vendas do período · clique numa fatia ou na legenda para ver as vendas</p></div>
+      <div class="pz-resumo" id="c-fontes-resumo"></div>
+      <div class="pz" id="c-fontes"></div>
     </section>
 
     <div class="cols">
@@ -2403,6 +2465,8 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, var(--surface)
     const total = ls.reduce((s, n) => s + (n.valor || 0), 0);
     $('#c-assin-v').textContent = ls.length ? fmtR(total) : 'R$ 0';
     $('#c-assin-s').textContent = ls.length ? brl(total) + ' · ' + ls.length + (ls.length === 1 ? ' negócio em assinatura' : ' negócios em assinatura') : 'nenhum negócio em assinatura agora';
+    $('#c-assin-det').hidden = !ls.length;
+    $('#c-assin-ver').textContent = ls.length === 1 ? 'Ver o negócio' : 'Ver os ' + ls.length + ' negócios';
     $('#c-assin-lista').innerHTML = ls.length ? '<thead><tr><th>Cliente</th><th>Empreendimento</th><th>Corretor</th><th>Regional</th><th>Em assinatura desde</th><th class="r">Valor</th></tr></thead><tbody>' +
       ls.map((n) => { const p = partes(n.titulo), dd = dias(n.movido); return '<tr><td class="wrap-cell"><a href="' + portal + '/crm/deal/details/' + n.id + '/" target="_blank" rel="noopener">' + esc(p.cliente) + '</a></td>' +
         '<td>' + esc(p.emp || '—') + '</td><td>' + esc(n.corretor || '—') + '</td><td>' + esc(n.regional || '—') + '</td>' +
@@ -2426,12 +2490,18 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, var(--surface)
   const nomeMes = (k) => MESES[Number(k.slice(5, 7)) - 1] + '/' + k.slice(0, 4);
   const PERIODOS = [['mes', 'Este mês'], ['ant', 'Mês passado'], ['custom', 'Escolher datas']];
   const CANAIS = [['house', 'House'], ['parceiro', 'Parceiros'], ['total', 'Total']];
-  const est = { periodo: 'mes', de: '', ate: '', canal: 'total' };
+  const est = { periodo: 'mes', de: '', ate: '', canal: 'total', hp: 'un' };
   try { Object.assign(est, JSON.parse(localStorage.getItem('leads-caprem-consolidado') || '{}')); } catch (e) {}
   if (!PERIODOS.some(([v]) => v === est.periodo)) est.periodo = 'mes';
   if (!CANAIS.some(([v]) => v === est.canal)) est.canal = 'total';
   const doCanal = (v) => est.canal === 'total' || v.canal === est.canal;
-  let empSel = ''; // empreendimento clicado no gráfico (filtra a lista de vendas)
+  // clique num gráfico filtra a lista de vendas: { tipo: 'emp' | 'fonte', k } ('~outras' = fontes agrupadas na pizza)
+  let sel = null, OUTRAS = new Set(), soOn = false;
+  const curtaCamp = (c) => c.replace(/\s*-\s*CAPREM\s*-\s*CAPTA[ÇC][ÃA]O DE LEADS\s*$/i, '');
+  const CHAVE = { emp: (v) => nomeEmp(v.empreendimento), fonte: (v) => v.fonte || 'Sem fonte informada' };
+  const ROT = { emp: 'Vendas de ', fonte: 'Vendas com origem ' };
+  const nomeSel = () => sel.k === '~outras' ? 'em outras origens' : sel.k;
+  const casa = (v) => sel.k === '~outras' ? OUTRAS.has(CHAVE.fonte(v)) : CHAVE[sel.tipo](v) === sel.k;
   const save = () => { try { localStorage.setItem('leads-caprem-consolidado', JSON.stringify(est)); } catch (e) {} };
   let V = null, L = [], PORTAL = 'https://caprem.tech';
 
@@ -2459,9 +2529,9 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, var(--surface)
   function render() {
     if (!V) return;
     $('#c-periodo').innerHTML = PERIODOS.map(([v, t]) => '<button type="button" data-v="' + v + '" aria-pressed="' + (est.periodo === v) + '">' + t + '</button>').join('');
-    $('#c-periodo').querySelectorAll('button').forEach((b) => b.onclick = () => { est.periodo = b.dataset.v; empSel = ''; save(); render(); });
+    $('#c-periodo').querySelectorAll('button').forEach((b) => b.onclick = () => { est.periodo = b.dataset.v; sel = null; save(); render(); });
     $('#c-canal').innerHTML = CANAIS.map(([v, t]) => '<button type="button" data-v="' + v + '" aria-pressed="' + (est.canal === v) + '">' + t + '</button>').join('');
-    $('#c-canal').querySelectorAll('button').forEach((b) => b.onclick = () => { est.canal = b.dataset.v; empSel = ''; save(); render(); });
+    $('#c-canal').querySelectorAll('button').forEach((b) => b.onclick = () => { est.canal = b.dataset.v; sel = null; save(); render(); });
     $('#c-datas').hidden = est.periodo !== 'custom';
     $('#c-de').value = est.de; $('#c-ate').value = est.ate;
     $('#c-de').onchange = () => { est.de = $('#c-de').value; save(); render(); };
@@ -2477,27 +2547,95 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, var(--surface)
       kpi('Leads gerados', leads.length.toLocaleString('pt-BR'), 'entraram no funil Vendas ' + textoPer()),
     ].join('');
 
+    // House × Imobiliárias: vendido no período, unidades e VGV (sempre os dois canais)
+    const doPer = V.filter((v) => noPeriodo(v.ganhoEm));
+    const hh = doPer.filter((v) => v.canal === 'house'), pp = doPer.filter((v) => v.canal !== 'house');
+    const pc = (a, b) => b ? Math.round(100 * a / b) : 0;
+    const linhaHp = (h, p, fmt, totTxt) => {
+      const t = h + p, ph = pc(h, t), pq = t ? 100 - ph : 0;
+      return '<div><div class="hp-tit"><span>Vendido ' + textoPer() + '</span><span>Total ' + totTxt + '</span></div>' +
+        (t ? '<div class="hp-barra">' + (h ? '<div class="h" style="flex:' + h + '" title="House: ' + esc(fmt(h)) + '">' + (ph >= 18 ? 'HOUSE · ' + ph + '%' : ph >= 8 ? ph + '%' : '') + '</div>' : '') +
+          (p ? '<div class="p" style="flex:' + p + '" title="Parceiros: ' + esc(fmt(p)) + '">' + (pq >= 22 ? 'PARCEIROS · ' + pq + '%' : pq >= 8 ? pq + '%' : '') + '</div>' : '') + '</div>' : '<div class="hp-barra"><div style="flex:1;background:var(--bg)"></div></div>') +
+        '<div class="hp-leg"><div><span class="sub">House</span><b>' + esc(fmt(h)) + '</b> <span class="sub" style="display:inline">· ' + ph + '%</span></div>' +
+        '<div><span class="sub">Parceiros</span><b>' + esc(fmt(p)) + '</b> <span class="sub" style="display:inline">· ' + pq + '%</span></div></div></div>';
+    };
+    const modoVgv = est.hp === 'vgv';
+    $('#c-hp-modo').querySelectorAll('button').forEach((b) => { b.setAttribute('aria-pressed', String((b.dataset.v === 'vgv') === modoVgv)); b.onclick = () => { est.hp = b.dataset.v; save(); render(); }; });
+    $('#c-hp').innerHTML = !doPer.length ? '<p class="empty-state">Nenhuma venda ' + textoPer() + '.</p>'
+      : modoVgv ? linhaHp(soma(hh), soma(pp), fmtR, fmtR(soma(doPer))) : linhaHp(hh.length, pp.length, (n) => un(n), un(doPer.length));
+
     // VGV por empreendimento
     const porEmp = {};
     vs.forEach((v) => { const k = nomeEmp(v.empreendimento); (porEmp[k] ||= { h: [], p: [] })[v.canal === 'house' ? 'h' : 'p'].push(v); });
     const lin = Object.entries(porEmp).map(([k, g]) => ({ k, h: soma(g.h), p: soma(g.p), nh: g.h.length, np: g.p.length })).sort((a, b) => (b.h + b.p) - (a.h + a.p));
     const max = Math.max(1, ...lin.map((x) => x.h + x.p));
-    if (empSel && !porEmp[empSel]) empSel = '';
+    if (sel && sel.k !== '~outras' && !vs.some(casa)) sel = null;
+    const empSel = sel && sel.tipo === 'emp' ? sel.k : '';
     $('#c-emp-sub').textContent = (est.canal === 'house' ? 'Vendas House ' : est.canal === 'parceiro' ? 'Vendas de parceiros ' : 'Vendas House e de parceiros ') + textoPer() + ' · clique num empreendimento para ver as vendas dele';
     $('#c-emps').innerHTML = lin.length ? lin.map((x) => {
       const tip = x.k + ': ' + brl(x.h + x.p) + (x.nh ? ' · House ' + un(x.nh) + ' (' + brl(x.h) + ')' : '') + (x.np ? ' · Parceiros ' + un(x.np) + ' (' + brl(x.p) + ')' : '');
-      return '<button type="button" class="cb-linha' + (empSel === x.k ? ' sel' : empSel ? ' dim' : '') + '" data-emp="' + esc(x.k) + '" aria-pressed="' + (empSel === x.k) + '" title="' + esc(tip) + '"><span class="cb-nome">' + esc(x.k) + '</span>' +
+      return '<button type="button" class="cb-linha' + (empSel === x.k ? ' sel' : sel ? ' dim' : '') + '" data-emp="' + esc(x.k) + '" aria-pressed="' + (empSel === x.k) + '" title="' + esc(tip) + '"><span class="cb-nome">' + esc(x.k) + '</span>' +
         '<span class="cb-barra" style="width:' + (100 * (x.h + x.p) / max).toFixed(1) + '%">' +
         (x.h ? '<span class="h" style="flex:' + x.h + '"></span>' : '') + (x.p ? '<span class="p" style="flex:' + x.p + '"></span>' : '') + '</span>' +
         '<span class="cb-val"><strong>' + fmtR(x.h + x.p) + '</strong><span class="sub">' + un(x.nh + x.np) + (x.nh && x.np ? ' (' + x.nh + ' House, ' + x.np + ' parc.)' : x.np ? ' de parceiros' : ' House') + '</span></span></button>';
     }).join('') : '<p class="empty-state">Nenhuma venda ' + textoPer() + '.</p>';
 
-    $('#c-emps').querySelectorAll('.cb-linha').forEach((b) => b.onclick = () => { empSel = empSel === b.dataset.emp ? '' : b.dataset.emp; render(); if (empSel) $('#c-lista-titulo').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    const escolher = (tipo, k) => { sel = sel && sel.tipo === tipo && sel.k === k ? null : { tipo, k }; render(); if (sel) $('#c-lista-titulo').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    $('#c-emps').querySelectorAll('.cb-linha').forEach((b) => b.onclick = () => escolher('emp', b.dataset.emp));
 
-    // Lista de vendas (todas do período ou só do empreendimento clicado)
-    const lista = empSel ? vs.filter((v) => nomeEmp(v.empreendimento) === empSel) : vs;
-    $('#c-lista-titulo').innerHTML = empSel ? 'Vendas de ' + esc(empSel) + ' (' + lista.length + ') <span class="filtro-chip"><button type="button" id="c-limpar">Mostrar todas ✕</button></span>' : (est.canal === 'house' ? 'Vendas House' : est.canal === 'parceiro' ? 'Vendas de parceiros' : 'Todas as vendas') + ' (' + vs.length + ')';
-    if (empSel) $('#c-limpar').onclick = () => { empSel = ''; render(); };
+    // Origem das vendas (Fonte de Origem): pizza em rosca, % das vendas; até 7 fatias + "Outras origens".
+    // Clicar em "N de leads online" refaz a pizza e a lista só com as vendas de lead online (soOn).
+    // lead online = mesma regra da TV (campanha/UTM ou fonte digital; "Corretor" não conta)
+    const ehOnline = (v) => !!v.campanha || (!/corretor/i.test(v.fonte || '') && /meta ads|facebook|google|tiktok|site|landing|blog|portais|redes sociais org|tr[aá]fego direto/i.test(v.fonte || ''));
+    const todas = vs, nOn = todas.filter(ehOnline).length;
+    if (soOn && !nOn) soOn = false;
+    // cor fixa por origem (ordem em todas as vendas), para a fatia não mudar de cor ao ver só os leads online
+    const COR_DE = new Map(), cnt = new Map();
+    todas.forEach((v) => { const k = CHAVE.fonte(v), c = cnt.get(k) || [0, 0]; cnt.set(k, [c[0] + 1, c[1] + (v.valor || 0)]); });
+    [...cnt].sort((a, b) => b[1][0] - a[1][0] || b[1][1] - a[1][1]).slice(0, 7).forEach(([k], i) => COR_DE.set(k, ['var(--s6)', 'var(--s4)', 'var(--s1)', 'var(--s2)', 'var(--s7)', 'var(--s5)', 'var(--s3)'][i]));
+    { const vs = soOn ? todas.filter(ehOnline) : todas;
+    const m = new Map();
+    vs.forEach((v) => { const k = CHAVE.fonte(v); const g = m.get(k) || { k, n: 0, v: 0 }; g.n++; g.v += v.valor || 0; m.set(k, g); });
+    let fts = [...m.values()].sort((a, b) => b.n - a.n || b.v - a.v);
+    OUTRAS = new Set();
+    if (fts.length > 8) {
+      const resto = fts.slice(7); resto.forEach((g) => OUTRAS.add(g.k));
+      fts = fts.slice(0, 7).concat([{ k: '~outras', n: resto.reduce((s, g) => s + g.n, 0), v: resto.reduce((s, g) => s + g.v, 0), lista: resto.map((g) => g.k) }]);
+    }
+    const CORES = fts.map((g) => COR_DE.get(g.k) || 'var(--idle, #9aa5a0)');
+    // resumo acima da pizza: "vendas" (todas) e "leads online" são botões; VGV acompanha o que está escolhido
+    $('#c-fontes-resumo').innerHTML = '<button type="button" data-on="0" class="' + (soOn ? '' : 'on') + '" aria-pressed="' + !soOn + '" title="Ver todas as vendas"><strong>' + todas.length + '</strong><span>' + (todas.length === 1 ? 'venda' : 'vendas') + '</span></button>' +
+      '<div><strong>' + (vs.length ? fmtR(soma(vs)) : 'R$ 0') + '</strong><span>VGV' + (soOn ? ' de leads online' : '') + '</span></div>' +
+      '<button type="button" data-on="1" class="' + (soOn ? 'on' : '') + '" aria-pressed="' + soOn + '"' + (nOn ? '' : ' disabled') + ' title="Ver só as vendas de lead online: Fonte de Origem digital (Meta/Google Ads, site, WhatsApp via Site, LAIS, portais, redes sociais…) ou negócio com campanha"><strong>' + nOn + '</strong><span>de leads online' + (todas.length ? ' · ' + pc(nOn, todas.length) + '%' : '') + '</span></button>';
+    $('#c-fontes-resumo').querySelectorAll('button').forEach((b) => b.onclick = () => { const q = b.dataset.on === '1'; soOn = q && !soOn; if (sel && sel.tipo === 'fonte') sel = null; render(); });
+    const pz = $('#c-fontes');
+    pz.classList.toggle('tem-sel', !!(sel && sel.tipo === 'fonte'));
+    if (!vs.length) { pz.innerHTML = '<p class="empty-state">Nenhuma venda ' + textoPer() + '.</p>'; }
+    else {
+      const R = 42, C = 2 * Math.PI * R; let ac = 0;
+      const ativo = (g) => !!(sel && sel.tipo === 'fonte' && sel.k === g.k);
+      const nomeF = (g) => g.k === '~outras' ? 'Outras origens' : g.k;
+      const fatias = fts.map((g, i) => {
+        const len = C * g.n / vs.length, gap = fts.length > 1 ? Math.min(1.2, len / 3) : 0;
+        const s = '<circle r="' + R + '" cx="50" cy="50" class="' + (ativo(g) ? 'sel' : '') + '" data-k="' + esc(g.k) + '" stroke="' + CORES[i] + '" stroke-dasharray="' + (len - gap).toFixed(2) + ' ' + (C - len + gap).toFixed(2) + '" stroke-dashoffset="' + (-ac).toFixed(2) + '"><title>' + esc(nomeF(g) + ': ' + Math.round(100 * g.n / vs.length) + '% · ' + un(g.n) + ' · ' + brl(g.v)) + '</title></circle>';
+        ac += len; return s;
+      }).join('');
+      const selG = sel && sel.tipo === 'fonte' ? fts.find(ativo) : null;
+      pz.innerHTML = '<div class="pz-graf"><svg viewBox="0 0 100 100" role="img" aria-label="Origem das vendas">' + fatias + '</svg>' +
+        '<div class="pz-meio">' + (selG ? '<strong>' + Math.round(100 * selG.n / vs.length) + '%</strong><span>' + un(selG.n) + '</span>' : '<strong>' + vs.length + '</strong><span>' + (soOn ? (vs.length === 1 ? 'venda online' : 'vendas online') : vs.length === 1 ? 'venda' : 'vendas') + '</span>') + '</div></div>' +
+        '<div class="pz-leg">' + fts.map((g, i) => '<button type="button" class="pz-item' + (ativo(g) ? ' sel' : '') + '" data-k="' + esc(g.k) + '" aria-pressed="' + ativo(g) + '"' + (g.lista ? ' title="' + esc(g.lista.join(', ')) + '"' : '') + '>' +
+          '<i style="background:' + CORES[i] + '"></i><span>' + esc(nomeF(g)) + '</span><span class="v"><strong>' + Math.round(100 * g.n / vs.length) + '%</strong> · ' + un(g.n) + ' · ' + fmtR(g.v) + '</span></button>').join('') + '</div>';
+      pz.querySelectorAll('[data-k]').forEach((b) => b.onclick = () => escolher('fonte', b.dataset.k));
+    }
+    } // fim da pizza (vs local = todas ou só online)
+
+    // Lista de vendas (todas do período, só as de lead online e/ou só as do gráfico clicado)
+    if (sel && sel.k === '~outras' && !OUTRAS.size) sel = null;
+    const base = soOn ? vs.filter(ehOnline) : vs;
+    const lista = sel ? base.filter(casa) : base;
+    const filtrada = !!(sel || soOn);
+    $('#c-lista-titulo').innerHTML = filtrada ? esc((sel ? ROT[sel.tipo] + nomeSel() : 'Vendas') + (soOn ? ' · só leads online' : '')) + ' (' + lista.length + ') <span class="filtro-chip"><button type="button" id="c-limpar">Mostrar todas ✕</button></span>' : (est.canal === 'house' ? 'Vendas House' : est.canal === 'parceiro' ? 'Vendas de parceiros' : 'Todas as vendas') + ' (' + vs.length + ')';
+    if (filtrada) $('#c-limpar').onclick = () => { sel = null; soOn = false; render(); };
     $('#c-vendas').innerHTML = lista.length ? '<thead><tr><th>Vendido em</th><th>Cliente</th><th>Canal</th><th>Quem vendeu</th><th class="r">Valor</th></tr></thead><tbody>' +
       lista.map((v) => '<tr><td class="num"><strong>' + dataBR(v.ganhoEm) + '</strong></td>' +
         '<td class="wrap-cell"><a href="' + PORTAL + '/crm/deal/details/' + v.id + '/" target="_blank" rel="noopener">' + esc(v.cliente) + '</a><div class="sub">' + esc(nomeEmp(v.empreendimento)) + '</div></td>' +
@@ -2523,9 +2661,9 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, var(--surface)
   window.addEventListener('dados-carregados', (e) => {
     const d = e.detail; PORTAL = d.portal || PORTAL;
     L = (d.negocios || []).filter((l) => l.criado >= '2026-10-01'); // base do Bitrix começa em 01/10/2026 (exceções antigas do ajustes.json ficam fora da contagem de leads)
-    const house = (d.negocios || []).filter((l) => l.ganhoEm).map((l) => ({ id: l.id, cliente: l.cliente, empreendimento: l.empreendimento, valor: l.valor, ganhoEm: l.ganhoEm, canal: 'house', quem: l.corretor }));
+    const house = (d.negocios || []).filter((l) => l.ganhoEm).map((l) => ({ id: l.id, cliente: l.cliente, empreendimento: l.empreendimento, valor: l.valor, ganhoEm: l.ganhoEm, canal: 'house', quem: l.corretor, fonte: l.fonte, campanha: l.campanha }));
     const ids = new Set(house.map((v) => String(v.id)));
-    const parc = (d.parceiros || []).filter((p) => !ids.has(String(p.id))).map((p) => ({ id: p.id, cliente: p.cliente, empreendimento: p.empreendimento, valor: p.valor, ganhoEm: p.ganhoEm, canal: 'parceiro', quem: p.imobiliaria || 'Imobiliária não informada' }));
+    const parc = (d.parceiros || []).filter((p) => !ids.has(String(p.id))).map((p) => ({ id: p.id, cliente: p.cliente, empreendimento: p.empreendimento, valor: p.valor, ganhoEm: p.ganhoEm, canal: 'parceiro', quem: p.imobiliaria || 'Imobiliária não informada', fonte: p.fonte, campanha: p.campanha }));
     V = house.concat(parc);
     render();
   });
@@ -2995,7 +3133,7 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, var(--surface)
     mais: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>'
   };
   var PRINC = [['op', 'Operação'], ['funil', 'Funil'], ['vendas', 'Vendas'], ['visitas', 'Visitas']];
-  var MAIS = [['ativ', 'Atividades'], ['parceiros', 'Vendas Parceiros'], ['consolidado', 'Consolidado'], ['busca', 'Buscar lead']];
+  var MAIS = [['ativ', 'Atividades'], ['parceiros', 'Vendas Parceiros'], ['consolidado', 'Vendas Total'], ['busca', 'Buscar lead']];
   function svg(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + IC[k] + '</svg>'; }
   function abrirAba(v) { var b = document.getElementById('tab-' + v); if (b) b.click(); window.scrollTo(0, 0); fecharTudo(); }
 
