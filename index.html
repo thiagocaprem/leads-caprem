@@ -437,6 +437,28 @@ th { font-size: .8rem; color: var(--muted); }
 tr.total td { font-weight: 700; border-top: 2px solid var(--line); }
 #view-consolidado .panel { align-content: start; }
 /* Vendas que vieram do online (01/12/2026) */
+.on-manchete { background: var(--accent); color: #fff; border-radius: 10px; padding: 18px 22px; display: grid; gap: 8px; }
+.on-manchete .m1 { font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; letter-spacing: -.01em; }
+.on-manchete .m2 { display: flex; flex-wrap: wrap; gap: 6px 22px; color: #d4e9db; font-size: 1rem; }
+.on-manchete .m2 b { color: var(--brand-yellow, #e9c21c); font-family: var(--font-display); font-weight: 800; font-size: 1.15rem; }
+#on-kpis > .kpi:first-child { background: var(--surface); }
+#on-kpis > .kpi:first-child .eyebrow, #on-kpis > .kpi:first-child .s { color: var(--muted); }
+#on-kpis .kpi .v, #on-kpis > .kpi:first-child .v { color: var(--ink); font-size: 1.9rem; }
+#on-kpis .kpi.dest .v { color: var(--accent); }
+#on-kpis .kpi .v small { font-size: .95rem; font-weight: 600; color: var(--muted); }
+.on-barra { height: 8px; border-radius: 99px; background: var(--accent-soft); overflow: hidden; margin: 4px 0 2px; }
+.on-barra i { display: block; height: 100%; min-width: 3px; background: var(--accent); }
+.on-cmp-tit { margin: 0 0 6px; font-size: .82rem; font-weight: 600; color: var(--muted); }
+.on-cmp3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.on-cmp3 > div { border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; display: grid; gap: 4px; }
+.on-cmp3 .t { font-size: .82rem; font-weight: 600; color: var(--muted); }
+.on-cmp3 .lin { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-family: var(--font-display); white-space: nowrap; }
+.on-cmp3 .ant { color: var(--muted); font-size: 1rem; font-weight: 600; }
+.on-cmp3 .seta { color: var(--muted); }
+.on-cmp3 .at { font-size: 1.35rem; font-weight: 700; }
+.on-cmp3 .var { margin-left: auto; font-family: var(--font-body); font-size: .85rem; font-weight: 700; }
+.on-cmp3 .var.up { color: var(--good); } .on-cmp3 .var.ruim { color: var(--crit); }
+@media (max-width: 700px) { .on-cmp3 { grid-template-columns: 1fr; } .on-manchete .m1 { font-size: 1.05rem; } }
 .on-vermais { justify-self: start; background: none; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font: inherit; font-weight: 600; color: var(--accent); cursor: pointer; }
 .on-vermais:hover { background: var(--accent-soft); }
 #on-kpis .kpi .s .up, #on-kpis .kpi .s .bom { color: var(--good); font-weight: 700; }
@@ -1115,10 +1137,12 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, var(--surface)
         <symbol id="ic-web" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm6.9 6h-2.9a15.7 15.7 0 0 0-1.4-3.6A8 8 0 0 1 18.9 8ZM12 4c.8 1.2 1.5 2.5 1.9 4h-3.8c.4-1.5 1.1-2.8 1.9-4ZM4.3 14a8.2 8.2 0 0 1 0-4h3.4a16.5 16.5 0 0 0 0 4H4.3Zm.8 2h2.9c.3 1.3.8 2.5 1.4 3.6A8 8 0 0 1 5.1 16ZM8 8H5.1a8 8 0 0 1 4.3-3.6C8.8 5.5 8.3 6.7 8 8Zm4 12c-.8-1.2-1.5-2.5-1.9-4h3.8c-.4 1.5-1.1 2.8-1.9 4Zm2.3-6H9.7a14.7 14.7 0 0 1 0-4h4.6a14.7 14.7 0 0 1 0 4Zm.3 5.6c.6-1.1 1.1-2.3 1.4-3.6h2.9a8 8 0 0 1-4.3 3.6Zm1.7-5.6a16.5 16.5 0 0 0 0-4h3.4a8.2 8.2 0 0 1 0 4h-3.4Z"/></symbol>
       </svg>
       <div class="panel-head"><h2>Vendas que vieram do online</h2><p id="on-sub"></p></div>
+      <div class="on-manchete" id="on-manchete"></div>
       <section class="kpis" id="on-kpis" aria-label="Indicadores das vendas online"></section>
+      <div id="on-cmp"></div>
       <div class="on-orig" id="on-orig"></div>
       <div class="on-cards" id="on-cards"></div>
-      <p class="note">Lead online = anúncio (com campanha), site, WhatsApp do site, LAIS, portais, redes sociais. Custo da venda = investido no criativo no mês em que o lead entrou ÷ vendas desse criativo. Custo por venda online = tudo o que foi investido em anúncios na Meta no período ÷ vendas online do período (Imperiale e Alameda, sem acesso na Meta, ficam fora do investimento).</p>
+      <p class="note">Lead online = anúncio (com campanha), site, WhatsApp do site, LAIS, portais, redes sociais. Retorno = VGV das vendas de lead online ÷ investimento em anúncios na Meta no período (VGV é o valor vendido, não o que entra no caixa). Investimento, impressões e alcance vêm direto da Meta, de todas as contas; o alcance soma as contas de cada empreendimento, por isso é “até”, e só aparece para mês inteiro.</p>
     </section>
   </div>
 
@@ -2605,7 +2629,7 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, var(--surface)
   const casa = (v) => sel.k === '~outras' ? OUTRAS.has(CHAVE.fonte(v)) : CHAVE[sel.tipo](v) === sel.k;
   const save = () => { try { localStorage.setItem('leads-caprem-consolidado', JSON.stringify(est)); } catch (e) {} };
   let V = null, L = [], PORTAL = 'https://caprem.tech';
-  let verTodas = false, CRI = [], ANUN = [];
+  let verTodas = false, CRI = [], ANUN = [], META = [];
 
   // ---- Vendas que vieram do online (01/12/2026) ----
   // A campanha muda de nome quando a data do fim muda ("TZ CBO 31/10–03/11" → "…05/11"): compara sem a parte da data
@@ -2623,9 +2647,15 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, var(--surface)
   }
   const noAnt = (iso, p) => !!iso && (p.tipo === 'mes' ? iso.slice(0, 7) === p.k : iso.slice(0, 10) >= p.de && iso.slice(0, 10) <= p.ate);
   // investimento Meta no período: mês inteiro; com datas, proporcional aos dias de cada mês dentro do intervalo
-  function investido(per) {
-    const porMes = {}; ANUN.forEach((x) => { porMes[x.mes] = (porMes[x.mes] || 0) + (x.investido || 0); });
+  // campo: 'investido' | 'impressoes' | 'alcance'. Vem de META (todas as contas, pelo token; 01/12/2026); sem META, o
+  // investimento sai dos anúncios (ANUN). Alcance não se soma entre dias: só para mês inteiro (null com datas).
+  function metrica(per, campo) {
+    const porMes = {};
+    if (META.length) META.forEach((x) => { porMes[x.mes] = (porMes[x.mes] || 0) + (x[campo] || 0); });
+    else if (campo === 'investido') ANUN.forEach((x) => { porMes[x.mes] = (porMes[x.mes] || 0) + (x.investido || 0); });
+    else return null;
     if (per.tipo === 'mes') return porMes[per.k] || 0;
+    if (campo === 'alcance') return null;
     let t = 0;
     for (let d = new Date(per.de + 'T12:00:00'), fim = new Date(per.ate + 'T12:00:00'); d <= fim; d = new Date(+d + 864e5)) {
       const k = d.toISOString().slice(0, 7), nd = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
@@ -2633,6 +2663,8 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, var(--surface)
     }
     return t;
   }
+  const investido = (per) => metrica(per, 'investido');
+  const milhar = (n) => n >= 1e6 ? (n / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + ' milhão' + (n >= 2e6 ? 'ões' : '') : n >= 1e3 ? Math.round(n / 1e3).toLocaleString('pt-BR') + ' mil' : Math.round(n).toLocaleString('pt-BR');
   const perAtual = () => est.periodo === 'mes' ? { tipo: 'mes', k: mesDe(0) } : est.periodo === 'ant' ? { tipo: 'mes', k: mesDe(-1) } : (est.de && est.ate ? { tipo: 'datas', de: est.de, ate: est.ate } : null);
   const svg = (id, cor) => '<svg' + (cor ? ' style="color:' + cor + '"' : '') + ' aria-hidden="true"><use href="#' + id + '"/></svg>';
   // origem da venda: anúncio (criativo), LAIS, WhatsApp do site ou outra fonte digital
@@ -2660,23 +2692,30 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, var(--surface)
     const vsAnt = ant ? V.filter((v) => noAnt(v.ganhoEm, ant) && doCanal(v)) : [];
     const onAnt = vsAnt.filter(ehOnline);
     const inv = per ? investido(per) : 0, invAnt = ant ? investido(ant) : 0;
-    const cpv = on.length && inv ? inv / on.length : null, cpvAnt = onAnt.length && invAnt ? invAnt / onAnt.length : null;
+    const imp = per ? metrica(per, 'impressoes') : null, alc = per ? metrica(per, 'alcance') : null;
+    const vgvOn = soma(on), vgv = soma(vs), vgvAnt = soma(onAnt);
+    const ret = inv && vgvOn ? vgvOn / inv : null, retAnt = invAnt && vgvAnt ? vgvAnt / invAnt : null;
+    const peso = inv && vgvOn ? 100 * inv / vgvOn : null;
     const pctTxt = (a, b) => b ? Math.round(100 * (a - b) / b) : null;
-    const dv = pctTxt(on.length, onAnt.length), dc = cpv && cpvAnt ? pctTxt(cpv, cpvAnt) : null;
     const nomeAnt = ant ? ant.nome : '';
-    const mx = Math.max(1, on.length, onAnt.length);
-    const vgvOn = soma(on), vgv = soma(vs);
+    const brlR = (n) => 'R$ ' + Math.round(n).toLocaleString('pt-BR');
+    // frase de destaque (aprovada 01/12/2026): "Resultado das campanhas digitais · <período>"
+    $('#on-manchete').innerHTML = '<div class="m1">Resultado das campanhas digitais · ' + esc(est.periodo === 'custom' ? textoPer() : nomeMes(per ? per.k : mesDe(0))) + '</div>' +
+      '<div class="m2"><span><b>' + (inv ? fmtR(inv) : 'R$ 0') + '</b> investidos</span><span><b>' + (vgvOn ? fmtR(vgvOn) : 'R$ 0') + '</b> em vendas originadas</span>' +
+      (imp ? '<span><b>' + milhar(imp) + '</b> impressões</span>' : '') + '</div>';
     $('#on-kpis').innerHTML =
-      '<div class="kpi"><span class="eyebrow">Vendas online</span><span class="v">' + on.length + '</span><span class="s">de ' + un(vs.length) + ' ' + textoPer() + (vs.length ? ' · ' + Math.round(100 * on.length / vs.length) + '%' : '') + '</span></div>' +
-      '<div class="kpi"><span class="eyebrow">VGV online</span><span class="v">' + (vgvOn ? fmtR(vgvOn) : 'R$ 0') + '</span><span class="s">' + (vgv ? Math.round(100 * vgvOn / vgv) + '% do VGV ' + textoPer() + ' (' + fmtR(vgv) + ')' : 'nenhuma venda ' + textoPer()) + '</span></div>' +
-      '<div class="kpi"><span class="eyebrow">Custo por venda online</span><span class="v">' + (cpv ? brl(cpv) : '—') + '</span><span class="s">' +
-        (inv ? fmtR(inv) + ' em anúncios ÷ ' + un(on.length) : 'sem investimento registrado') +
-        (dc !== null ? ' · <span class="' + (dc <= 0 ? 'bom' : 'ruim') + '">' + (dc <= 0 ? '▼ ' : '▲ ') + Math.abs(dc) + '% vs ' + esc(nomeAnt) + '</span>' : '') + '</span></div>' +
-      '<div class="kpi"><span class="eyebrow">Comparativo com ' + esc(nomeAnt === 'período anterior' ? 'o período anterior' : nomeAnt) + '</span>' +
-        (ant ? '<div class="on-cmp"><div><b>' + onAnt.length + '</b><i style="height:' + Math.max(3, Math.round(46 * onAnt.length / mx)) + 'px"></i>' + esc(nomeAnt === 'período anterior' ? 'antes' : nomeAnt) + '</div>' +
-          '<div class="at"><b>' + on.length + '</b><i style="height:' + Math.max(3, Math.round(46 * on.length / mx)) + 'px"></i>' + esc(est.periodo === 'custom' ? 'agora' : nomeMes(per ? per.k : mesDe(0))) + '</div></div>' +
-          '<span class="s">' + (dv === null ? (on.length ? 'nenhuma venda online antes' : 'sem vendas online nos dois') : '<span class="' + (dv >= 0 ? 'up' : 'ruim') + '">' + (dv >= 0 ? '▲ +' : '▼ ') + dv + '%</span> vendas online') + '</span>'
-          : '<span class="s">escolha as datas</span>') + '</div>';
+      '<div class="kpi dest"><span class="eyebrow">Retorno do investimento</span><span class="v">' + (ret ? brlR(ret) + ' <small>em vendas</small>' : '—') + '</span><span class="s">' + (ret ? 'para cada <strong>R$ 1</strong> investido em anúncios' : inv ? 'nenhuma venda online ' + textoPer() : 'sem investimento registrado') + '</span></div>' +
+      '<div class="kpi"><span class="eyebrow">Quanto o anúncio pesou</span><span class="v">' + (peso !== null ? peso.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '% <small>do VGV</small>' : '—') + '</span>' +
+        (peso !== null ? '<div class="on-barra"><i style="width:' + Math.min(100, peso).toFixed(1) + '%"></i></div><span class="s">' + fmtR(inv) + ' de ' + fmtR(vgvOn) + ' vendidos</span>' : '<span class="s">investimento ÷ VGV das vendas online</span>') + '</div>' +
+      '<div class="kpi"><span class="eyebrow">Vendas online</span><span class="v">' + on.length + ' <small>de ' + vs.length + '</small></span><span class="s">' + (vs.length ? Math.round(100 * on.length / vs.length) + '% das vendas ' + textoPer() + ' vieram de lead online' : 'nenhuma venda ' + textoPer()) + '</span></div>' +
+      '<div class="kpi"><span class="eyebrow">Impressões</span><span class="v">' + (imp ? milhar(imp) : '—') + '</span><span class="s">' + (imp ? 'vezes que nossos anúncios apareceram' + (alc ? ' · até ' + milhar(alc) + ' contas alcançadas' : '') : 'disponível com a leitura da Meta') + '</span></div>';
+    // comparativo com o período anterior
+    const linhaCmp = (t, a, b, fmt, v) => '<div><span class="t">' + t + '</span><div class="lin"><span class="ant">' + fmt(a) + '</span><span class="seta">→</span><span class="at">' + fmt(b) + '</span>' +
+      (v === null ? '' : '<span class="var ' + (v >= 0 ? 'up' : 'ruim') + '">' + (v >= 0 ? '▲ +' : '▼ ') + Math.abs(v) + '%</span>') + '</div></div>';
+    $('#on-cmp').innerHTML = !ant ? '' : '<p class="on-cmp-tit">Comparado com ' + esc(nomeAnt) + '</p><div class="on-cmp3">' +
+      linhaCmp('Retorno por R$ 1 investido', retAnt, ret, (x) => x ? brlR(x) : '—', ret && retAnt ? pctTxt(ret, retAnt) : null) +
+      linhaCmp('Vendas online', onAnt.length, on.length, (x) => String(x), pctTxt(on.length, onAnt.length)) +
+      linhaCmp('VGV de vendas online', vgvAnt, vgvOn, (x) => x ? fmtR(x) : 'R$ 0', pctTxt(vgvOn, vgvAnt)) + '</div>';
     // resumo por origem
     const os = on.map((v) => ({ v, o: origem(v) }));
     const nMeta = os.filter((x) => x.o.base === 'meta').length, nWa = os.filter((x) => x.o.base === 'wa').length;
@@ -2689,7 +2728,7 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, var(--surface)
     // um card por venda, da mais recente para a mais antiga
     const tagMeta = '<em>' + svg('ic-meta', '#1877f2') + 'Anúncio Meta</em>', tagLais = '<em>' + svg('ic-lais', '#5b4bb7') + 'LAIS</em>';
     $('#on-cards').innerHTML = !on.length ? '<p class="empty-state">Nenhuma venda de lead online ' + textoPer() + '.</p>' : os.map(({ v, o }) => {
-      const img = o.anuncio ? imgDe(v) : null, custo = custoDaVenda(v);
+      const img = o.anuncio ? imgDe(v) : null;
       let mid;
       if (img) mid = '<div class="on-mid"><img src="' + esc(img) + '" alt="Criativo ' + esc(v.anuncio) + '" loading="lazy"><div class="on-tag">' + (o.base === 'meta' ? tagMeta : '') + (o.lais ? tagLais : '') + '</div></div>';
       else if (o.lais) mid = '<div class="on-mid lais">' + svg('ic-lais') + '<span class="rot">' + (o.base === 'meta' ? 'Formulário Meta' : o.base === 'wa' ? 'WhatsApp do site' : esc(v.fonte.replace(/\s*·\s*LAIS$/i, ''))) + ' → LAIS</span><div class="on-tag">' +
@@ -2698,11 +2737,9 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, var(--surface)
       else if (o.base === 'meta') mid = '<div class="on-mid">' + svg('ic-meta', '#1877f2') + '<span class="rot">' + esc(o.anuncio ? 'Anúncio sem imagem' : 'Formulário Meta') + '</span></div>';
       else mid = '<div class="on-mid web">' + svg('ic-web') + '<span class="rot">' + esc(v.fonte || 'Online') + '</span></div>';
       const quem = (o.anuncio ? 'Criativo “' + v.anuncio.replace(/^AD [A-Z]\s*\|\s*TZ\s*\|\s*[^|]+\|\s*/i, '').trim() + '” · ' : '') + (v.quem || '—');
-      const ct = custo ? '<span class="on-custo">custo da venda<b>' + brl(custo) + '</b></span>'
-        : '<span class="on-custo sem">custo da venda<b>' + (o.anuncio ? 'investimento não encontrado' : o.base === 'meta' ? 'anúncio não identificado' : 'sem mídia direta') + '</b></span>';
       return '<article class="on-card">' + mid + '<div class="on-cb"><div class="on-cli"><a href="' + PORTAL + '/crm/deal/details/' + v.id + '/" target="_blank" rel="noopener">' + esc(v.cliente) + '</a></div>' +
         '<div class="on-emp">' + esc(nomeEmp(v.empreendimento)) + ' · ' + dataBR(v.ganhoEm).slice(0, 5) + '</div><div class="on-quem">' + esc(quem) + '</div>' +
-        '<div class="on-lin"><span class="on-val">' + brl(v.valor) + '</span>' + ct + '</div></div></article>';
+        '<div class="on-lin"><span class="on-val">' + brl(v.valor) + '</span></div></div></article>';
     }).join('');
   }
 
@@ -2876,6 +2913,7 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, var(--surface)
     V = house.concat(parc);
     CRI = (d.criativos || []).filter((c) => c && c.anuncio);
     ANUN = (d.investimento && d.investimento.anuncios) || [];
+    META = (d.meta && d.meta.contas) || [];
     render();
   });
 })();
