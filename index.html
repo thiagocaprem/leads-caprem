@@ -2623,7 +2623,7 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, var(--surface)
   // clique num gráfico filtra a lista de vendas: { tipo: 'emp' | 'fonte', k } ('~outras' = fontes agrupadas na pizza)
   let sel = null, OUTRAS = new Set(), soOn = false;
   const curtaCamp = (c) => c.replace(/\s*-\s*CAPREM\s*-\s*CAPTA[ÇC][ÃA]O DE LEADS\s*$/i, '');
-  const CHAVE = { emp: (v) => nomeEmp(v.empreendimento), fonte: (v) => v.fonte || 'Sem fonte informada' };
+  const CHAVE = { emp: (v) => nomeEmp(v.empreendimento), fonte: (v) => / · LAIS$/.test(v.fonte || '') ? 'LAIS' : v.fonte || 'Sem fonte informada' }; // LAIS = uma fatia só (01/12/2026)
   const ROT = { emp: 'Vendas de ', fonte: 'Vendas com origem ' };
   const nomeSel = () => sel.k === '~outras' ? 'em outras origens' : sel.k;
   const casa = (v) => sel.k === '~outras' ? OUTRAS.has(CHAVE.fonte(v)) : CHAVE[sel.tipo](v) === sel.k;
