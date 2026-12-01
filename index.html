@@ -19,9 +19,11 @@ window.IMGS = {};
 window.BUSCA_SERVIDOR = true;
 (function () {
   var API = 'https://script.google.com/macros/s/AKfycbxePfM5w0tV72T1DtC8rqU4XRoPWbKxRzxpH8ydpURBdlHnwX_YSbUyFsmclTt_1CLIXA/exec';
+  // 01/12/2026: dados compactados (gzip+base64, ~0,35 MB em vez de 2,6 MB) quando o navegador sabe descompactar
+  var Z = typeof DecompressionStream === 'function' ? '&z=1' : '';
   var rotas = {
-    getDados: function () { return '?formato=json'; },
-    atualizarSeVelho: function (forcar) { return '?formato=json&atualizar=' + (forcar ? 2 : 1); },
+    getDados: function () { return '?formato=json' + Z; },
+    atualizarSeVelho: function (forcar) { return '?formato=json' + Z + '&atualizar=' + (forcar ? 2 : 1); },
     buscaMeta: function () { return '?formato=buscameta'; },
     buscaBloco: function (i) { return '?formato=bloco&i=' + encodeURIComponent(i); },
     buscaInfo: function () { return '?formato=buscainfo'; },
@@ -35,10 +37,17 @@ window.BUSCA_SERVIDOR = true;
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
       .finally(function () { if (tempo) clearTimeout(tempo); });
   };
-  var imgs = pegar('?formato=imgs').then(function (t) { Object.assign(window.IMGS, JSON.parse(t)); }).catch(function () {});
+  // texto compactado (não começa com "{") → descompacta; vazio ou JSON puro passam direto
+  var abrir = function (t) {
+    if (!t || t.charAt(0) === '{') return t;
+    var bin = Uint8Array.from(atob(t), function (c) { return c.charCodeAt(0); });
+    return new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  };
+  // As miniaturas (4 MB) chegam por trás: a página desenha os números sem esperar e põe as imagens quando chegarem
+  pegar('?formato=imgs').then(function (t) { Object.assign(window.IMGS, JSON.parse(t)); window.dispatchEvent(new Event('imgs-carregadas')); }).catch(function () {});
   function chamar(fn, arg) {
     var f = pegar(rotas[fn](arg));
-    return fn === 'getDados' ? Promise.all([f, imgs]).then(function (a) { return a[0]; }) : f;
+    return fn === 'getDados' || fn === 'atualizarSeVelho' ? f.then(abrir) : f;
   }
   window.google = { script: { run: { withSuccessHandler: function (ok) { return { withFailureHandler: function (erro) {
     return new Proxy({}, { get: function (_, fn) { return function (arg) { chamar(fn, arg).then(ok, erro); }; } });
@@ -1501,33 +1510,48 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, var(--surface)
   // se tiver mais de 5 min, pede dados novos e redesenha. A página aberta se renova a cada 5 min.
   const IMGS = window.IMGS || {};
   const chamar = (fn, arg) => new Promise((ok, erro) => google.script.run.withSuccessHandler(ok).withFailureHandler(erro)[fn](arg));
-  function aplicar(d) {
+  // 01/12/2026: última cópia dos dados guardada no navegador (IndexedDB): quem já abriu vê o dashboard na hora
+  // e os dados novos chegam por trás. Sem IndexedDB (aba anônima etc.), segue como antes.
+  const copia = {
+    abrir: () => new Promise((ok) => { try { const r = indexedDB.open('leads-caprem-dados', 1); r.onupgradeneeded = () => r.result.createObjectStore('d'); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); } catch (e) { ok(null); } }),
+    async ler() { const db = await copia.abrir(); if (!db) return null; return new Promise((ok) => { try { const q = db.transaction('d').objectStore('d').get('dados'); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); } catch (e) { ok(null); } }); },
+    async gravar(s) { const db = await copia.abrir(); if (!db) return; try { db.transaction('d', 'readwrite').objectStore('d').put(s, 'dados'); } catch (e) {} },
+  };
+  let daCopia = false;
+  function aplicar(d, deCopia) {
     if (!d || d.erro) throw new Error(d ? d.erro : 'sem dados');
     d.criativos = (d.criativos || []).filter((c) => c); // criativos.json pode ter entradas null
-    d.criativos.forEach((c) => { c.arquivo = IMGS[c.arquivo] || null; });
-    DATA = d;
-    $('#meta').textContent = 'Atualizado em ' + fmtDia(d.geradoEm.slice(0, 10)) + ' às ' + fmtHora(d.geradoEm) + '.';
+    d.criativos.forEach((c) => { if (c.arq0 === undefined) c.arq0 = c.arquivo; c.arquivo = IMGS[c.arq0] || null; });
+    DATA = d; daCopia = !!deCopia;
+    $('#meta').textContent = 'Atualizado em ' + fmtDia(d.geradoEm.slice(0, 10)) + ' às ' + fmtHora(d.geradoEm) + '.' + (deCopia ? ' Buscando dados novos…' : '');
     preencherSelects(); render();
     window.dispatchEvent(new CustomEvent('dados-carregados', { detail: d }));
   }
+  // miniaturas chegaram depois dos dados: redesenha com as imagens
+  window.addEventListener('imgs-carregadas', () => { if (DATA) aplicar(DATA, daCopia); });
   let atualizando = false;
   async function renovar(forcar) {
     if (atualizando) return;
     atualizando = true;
     const btn = $('#btn-atualizar'), st = $('#refresh-status');
     btn.disabled = true; st.textContent = 'Buscando dados novos no Bitrix…';
-    try { const s = await chamar('atualizarSeVelho', !!forcar); if (s) aplicar(JSON.parse(s)); st.textContent = ''; }
+    try { const s = await chamar('atualizarSeVelho', !!forcar); if (s) { aplicar(JSON.parse(s)); copia.gravar(s); } st.textContent = ''; }
     catch (e) { st.textContent = 'Não foi possível atualizar agora. Tente de novo em instantes.'; }
     finally { btn.disabled = false; atualizando = false; }
   }
   $('#btn-atualizar').addEventListener('click', () => renovar(true));
 
+  // 1º mostra a cópia do navegador (se houver); os dados do servidor chegam por trás e redesenham
+  let mostrouCopia = false;
+  copia.ler().then((s) => { if (s && !DATA) { try { aplicar(JSON.parse(s), true); mostrouCopia = true; } catch (e) {} } });
   chamar('getDados').then((s) => {
     aplicar(JSON.parse(s));
+    copia.gravar(s);
     $('#refresh').hidden = false;
     renovar(false);
     setInterval(() => renovar(false), 5 * 60000);
   }).catch((e) => {
+    if (mostrouCopia) { $('#meta').textContent = $('#meta').textContent.replace(' Buscando dados novos…', ' Não foi possível buscar dados novos agora; recarregue em instantes.'); return; }
     $('#meta').textContent = '';
     $('#kpis').outerHTML = '<div class="error">Não foi possível carregar os dados (' + esc(e.message) + '). Recarregue a página em instantes.</div>';
   });
