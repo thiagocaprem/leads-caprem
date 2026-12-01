@@ -408,6 +408,44 @@ th { font-size: .8rem; color: var(--muted); }
 :root[data-theme="dark"] .chip.parc { color: #f3c45a; }
 tr.total td { font-weight: 700; border-top: 2px solid var(--line); }
 #view-consolidado .panel { align-content: start; }
+/* Vendas que vieram do online (01/12/2026) */
+.on-vermais { justify-self: start; background: none; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font: inherit; font-weight: 600; color: var(--accent); cursor: pointer; }
+.on-vermais:hover { background: var(--accent-soft); }
+#on-kpis .kpi .s .up, #on-kpis .kpi .s .bom { color: var(--good); font-weight: 700; }
+#on-kpis .kpi .s .ruim { color: var(--crit); font-weight: 700; }
+#on-kpis .kpi:first-child .s .up, #on-kpis .kpi:first-child .s .bom { color: #fff; }
+.on-cmp { display: flex; align-items: flex-end; gap: 10px; height: 78px; margin: 10px 0 4px; }
+.on-cmp div { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 3px; font-size: .78rem; color: var(--muted); min-width: 0; }
+.on-cmp i { display: block; width: 100%; border-radius: 5px 5px 2px 2px; background: color-mix(in srgb, var(--accent) 22%, var(--surface)); }
+.on-cmp .at i { background: var(--accent); }
+.on-cmp b { font-family: var(--font-display); color: var(--ink); font-size: .95rem; }
+.on-orig { display: flex; gap: 8px; flex-wrap: wrap; }
+.on-orig span { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px 4px 6px; font-size: .88rem; background: var(--surface); }
+.on-orig b { font-family: var(--font-display); }
+.on-orig svg { width: 22px; height: 22px; }
+.on-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.on-card { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; background: var(--surface); transition: box-shadow .15s; }
+.on-card:hover { box-shadow: 0 4px 14px rgba(24, 38, 30, .1); }
+.on-mid { height: 128px; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--bg); color: var(--muted); }
+.on-mid img { width: 100%; height: 100%; object-fit: cover; }
+.on-mid.wa { background: color-mix(in srgb, #25d366 14%, var(--surface)); color: #1faa52; }
+.on-mid.lais { background: color-mix(in srgb, #6b5fc4 15%, var(--surface)); color: #5b4bb7; }
+.on-mid.web { background: var(--accent-soft); color: var(--accent); }
+.on-mid > svg { width: 54px; height: 54px; }
+.on-mid .rot { position: absolute; left: 10px; bottom: 8px; font-weight: 600; font-size: .8rem; }
+.on-tag { position: absolute; top: 8px; left: 8px; display: flex; gap: 5px; }
+.on-tag em { font-style: normal; display: inline-flex; align-items: center; gap: 5px; background: #fff; color: #18261e; border-radius: 999px; padding: 2px 9px 2px 4px; font-size: .74rem; font-weight: 700; box-shadow: 0 1px 4px rgba(0, 0, 0, .15); }
+.on-tag em svg { width: 17px; height: 17px; }
+.on-cb { padding: 12px 14px 14px; display: grid; gap: 3px; flex: 1; align-content: start; }
+.on-cli { font-weight: 700; }
+.on-cli a { color: inherit; text-decoration: none; }
+.on-cli a:hover { text-decoration: underline; }
+.on-emp, .on-quem { color: var(--muted); font-size: .84rem; }
+.on-lin { display: flex; justify-content: space-between; align-items: end; gap: 8px; border-top: 1px solid var(--line); padding-top: 9px; margin-top: auto; }
+.on-val { font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; }
+.on-custo { text-align: right; font-size: .78rem; color: var(--muted); line-height: 1.25; }
+.on-custo b { display: block; font-family: var(--font-display); font-size: 1rem; color: var(--accent); }
+.on-custo.sem b { font-family: var(--font-body); color: var(--muted); font-weight: 600; font-size: .85rem; }
 @media (max-width: 640px) { .cb-linha { grid-template-columns: minmax(0, 1fr) auto; } .cb-barra { grid-column: 1 / -1; grid-row: 2; } }
 /* Vendas Total: pizza (rosca) "Origem das vendas" */
 .pz { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 28px; align-items: center; }
@@ -844,8 +882,10 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, var(--surface)
         <div class="scroll"><table id="hv-lista"></table></div>
         <button type="button" class="clear" id="hv-mais" hidden></button>
       </section>
-      <h2 class="hv-divisor">Análise por safra de entrada</h2>
     </div>
+    <!-- 01/12/2026: análise por safra retirada da Vendas House (pedido do usuário). Fica oculta porque os mesmos
+         cálculos/filtros servem à aba Visitas; os filtros de safra vêm para cá quando a Vendas House abre. -->
+    <div id="hv-safra-analise" hidden>
     <section class="filters" id="safras-filtros" aria-label="Filtros das safras">
       <div class="field" style="flex:0 0 auto;max-width:none">
         <label>Agrupar por</label>
@@ -931,6 +971,7 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, var(--surface)
       <div class="scroll"><table id="s-leads"></table></div>
       <button type="button" class="clear" id="s-leads-mais" hidden></button>
     </section>
+    </div>
   </div>
 
   <div id="view-parceiros" class="view" hidden>
@@ -1028,6 +1069,7 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, var(--surface)
       <section class="panel">
         <div class="panel-head"><h2 id="c-lista-titulo">Todas as vendas</h2><p>Da mais recente para a mais antiga</p></div>
         <div class="scroll"><table id="c-vendas"></table></div>
+        <button type="button" class="on-vermais" id="c-vendas-mais" hidden></button>
       </section>
       <section class="panel">
         <div class="panel-head"><h2>Mês a mês</h2><p>Leads que entraram e vendas de cada mês</p></div>
@@ -1035,6 +1077,21 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, var(--surface)
         <p class="note">Leads = negócios que entraram no funil Vendas no mês (dados do Bitrix desde 01/10/2026). Venda conta no mês em que aconteceu; nas de parceiros vale a Data de fechamento do card.</p>
       </section>
     </div>
+
+    <!-- 01/12/2026: vendas de lead online, com a origem de cada uma (criativo / WhatsApp / LAIS) e o custo -->
+    <section class="panel" id="c-online" aria-label="Vendas que vieram do online">
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="ic-wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3Z"/></symbol>
+        <symbol id="ic-meta" viewBox="0 0 24 24"><path fill="currentColor" d="M6.9 6C4.2 6 2 9.6 2 13.2 2 15.6 3.2 17 5 17c1.6 0 2.8-.9 4.7-4.2l1.3-2.3.6 1c1.9 3.4 3.3 5.5 5.8 5.5 2.4 0 4.6-2 4.6-5.3C22 8.6 19.9 6 17.2 6c-1.7 0-3.1 1.1-4.6 3.3L12 10.2l-.7-1.1C9.8 7 8.6 6 6.9 6Zm.1 2.2c1 0 1.8.7 3.1 2.6l-1.2 2C7.4 15 6.6 15.6 5.6 15.6c-1 0-1.6-.8-1.6-2.4C4 10.6 5.4 8.2 7 8.2Zm10.1 0c1.6 0 2.9 2 2.9 4.8 0 1.6-.7 2.6-1.8 2.6-1.2 0-2-.8-3.8-3.8L13.3 11c1.4-2 2.4-2.8 3.8-2.8Z"/></symbol>
+        <symbol id="ic-lais" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="12" cy="3.2" r="1.6"/><circle cx="18.2" cy="5.8" r="1.4"/><circle cx="20.8" cy="12" r="1.6"/><circle cx="18.2" cy="18.2" r="1.4"/><circle cx="12" cy="20.8" r="1.6"/><circle cx="5.8" cy="18.2" r="1.4"/><circle cx="3.2" cy="12" r="1.6"/><circle cx="5.8" cy="5.8" r="1.4"/><circle cx="12" cy="12" r="2.4"/></g></symbol>
+        <symbol id="ic-web" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm6.9 6h-2.9a15.7 15.7 0 0 0-1.4-3.6A8 8 0 0 1 18.9 8ZM12 4c.8 1.2 1.5 2.5 1.9 4h-3.8c.4-1.5 1.1-2.8 1.9-4ZM4.3 14a8.2 8.2 0 0 1 0-4h3.4a16.5 16.5 0 0 0 0 4H4.3Zm.8 2h2.9c.3 1.3.8 2.5 1.4 3.6A8 8 0 0 1 5.1 16ZM8 8H5.1a8 8 0 0 1 4.3-3.6C8.8 5.5 8.3 6.7 8 8Zm4 12c-.8-1.2-1.5-2.5-1.9-4h3.8c-.4 1.5-1.1 2.8-1.9 4Zm2.3-6H9.7a14.7 14.7 0 0 1 0-4h4.6a14.7 14.7 0 0 1 0 4Zm.3 5.6c.6-1.1 1.1-2.3 1.4-3.6h2.9a8 8 0 0 1-4.3 3.6Zm1.7-5.6a16.5 16.5 0 0 0 0-4h3.4a8.2 8.2 0 0 1 0 4h-3.4Z"/></symbol>
+      </svg>
+      <div class="panel-head"><h2>Vendas que vieram do online</h2><p id="on-sub"></p></div>
+      <section class="kpis" id="on-kpis" aria-label="Indicadores das vendas online"></section>
+      <div class="on-orig" id="on-orig"></div>
+      <div class="on-cards" id="on-cards"></div>
+      <p class="note">Lead online = anúncio (com campanha), site, WhatsApp do site, LAIS, portais, redes sociais. Custo da venda = investido no criativo no mês em que o lead entrou ÷ vendas desse criativo. Custo por venda online = tudo o que foi investido em anúncios na Meta no período ÷ vendas online do período (Imperiale e Alameda, sem acesso na Meta, ficam fora do investimento).</p>
+    </section>
   </div>
 
   <div id="view-visitas" class="view" hidden>
@@ -1613,7 +1670,7 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, var(--surface)
     if (!['op', 'funil', 'ativ', 'vendas', 'parceiros', 'visitas', 'busca', 'consolidado'].includes(v)) v = 'op';
     // Os filtros de safra valem para Vendas e Visitas: o mesmo bloco vai para o topo da aba aberta
     // Na Vendas House, o bloco "Vendido no período" fica no topo e os filtros de safra logo abaixo dele
-    if (v === 'vendas') { $('#hv-bloco').after($('#safras-filtros')); $('label[for=s-safra]').textContent = 'Safra'; }
+    if (v === 'vendas') { $('#hv-safra-analise').prepend($('#safras-filtros')); $('label[for=s-safra]').textContent = 'Safra'; }
     if (v === 'visitas') { $('#vr-bloco').after($('#safras-filtros')); $('label[for=s-safra]').textContent = 'Safra'; }
     st.view = v; save();
     ['op', 'funil', 'ativ', 'vendas', 'parceiros', 'visitas', 'busca', 'consolidado'].forEach((k) => { $('#view-' + k).hidden = v !== k; $('#tab-' + k).setAttribute('aria-selected', String(v === k)); });
@@ -2504,6 +2561,106 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, var(--surface)
   const casa = (v) => sel.k === '~outras' ? OUTRAS.has(CHAVE.fonte(v)) : CHAVE[sel.tipo](v) === sel.k;
   const save = () => { try { localStorage.setItem('leads-caprem-consolidado', JSON.stringify(est)); } catch (e) {} };
   let V = null, L = [], PORTAL = 'https://caprem.tech';
+  let verTodas = false, CRI = [], ANUN = [];
+
+  // ---- Vendas que vieram do online (01/12/2026) ----
+  // A campanha muda de nome quando a data do fim muda ("TZ CBO 31/10–03/11" → "…05/11"): compara sem a parte da data
+  const campBase = (c) => String(c || '').replace(/\s*\d{1,2}\/\d{1,2}\s*[–-].*$/, '').trim();
+  const mesmoCriativo = (a, b) => String(a.anuncio || '').trim() === String(b.anuncio || '').trim() && campBase(a.campanha) === campBase(b.campanha);
+  const imgDe = (v) => { const c = CRI.find((x) => mesmoCriativo(x, v)) || CRI.find((x) => String(x.anuncio || '').trim() === String(v.anuncio || '').trim()); return c && c.arquivo ? c.arquivo : null; };
+  // período anterior de mesmo tamanho (mês → mês anterior; datas → mesmo nº de dias logo antes)
+  function periodoAnt() {
+    if (est.periodo === 'mes') return { tipo: 'mes', k: mesDe(-1), nome: nomeMes(mesDe(-1)) };
+    if (est.periodo === 'ant') return { tipo: 'mes', k: mesDe(-2), nome: nomeMes(mesDe(-2)) };
+    if (!est.de || !est.ate) return null;
+    const d0 = new Date(est.de + 'T12:00:00'), d1 = new Date(est.ate + 'T12:00:00'), dias = Math.round((d1 - d0) / 864e5) + 1;
+    const a1 = new Date(d0 - 864e5), a0 = new Date(d0 - dias * 864e5), iso = (d) => d.toISOString().slice(0, 10);
+    return { tipo: 'datas', de: iso(a0), ate: iso(a1), nome: 'período anterior' };
+  }
+  const noAnt = (iso, p) => !!iso && (p.tipo === 'mes' ? iso.slice(0, 7) === p.k : iso.slice(0, 10) >= p.de && iso.slice(0, 10) <= p.ate);
+  // investimento Meta no período: mês inteiro; com datas, proporcional aos dias de cada mês dentro do intervalo
+  function investido(per) {
+    const porMes = {}; ANUN.forEach((x) => { porMes[x.mes] = (porMes[x.mes] || 0) + (x.investido || 0); });
+    if (per.tipo === 'mes') return porMes[per.k] || 0;
+    let t = 0;
+    for (let d = new Date(per.de + 'T12:00:00'), fim = new Date(per.ate + 'T12:00:00'); d <= fim; d = new Date(+d + 864e5)) {
+      const k = d.toISOString().slice(0, 7), nd = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+      t += (porMes[k] || 0) / nd;
+    }
+    return t;
+  }
+  const perAtual = () => est.periodo === 'mes' ? { tipo: 'mes', k: mesDe(0) } : est.periodo === 'ant' ? { tipo: 'mes', k: mesDe(-1) } : (est.de && est.ate ? { tipo: 'datas', de: est.de, ate: est.ate } : null);
+  const svg = (id, cor) => '<svg' + (cor ? ' style="color:' + cor + '"' : '') + ' aria-hidden="true"><use href="#' + id + '"/></svg>';
+  // origem da venda: anúncio (criativo), LAIS, WhatsApp do site ou outra fonte digital
+  function origem(v) {
+    const f = v.fonte || '', lais = !!v.lais || /LAIS/i.test(f), anuncio = !!(v.campanha && v.anuncio);
+    const google = /google/i.test(f) || /google/i.test(v.campanha || '');
+    const base = /^Meta Ads|facebook|instagram/i.test(f) || anuncio && !google ? 'meta' : /whats/i.test(f) ? 'wa' : google ? 'google' : 'web';
+    return { lais, anuncio, base };
+  }
+  // custo da venda pelo criativo: investido nele no mês de entrada ÷ vendas (House + parceiros) desse criativo com entrada no mesmo mês
+  function custoDaVenda(v) {
+    if (!v.campanha || !v.anuncio || !v.criado) return null;
+    const mes = v.criado.slice(0, 7);
+    const inv = ANUN.filter((x) => x.mes === mes && mesmoCriativo(x, v)).reduce((s, x) => s + (x.investido || 0), 0);
+    if (!inv) return null;
+    const n = V.filter((x) => x.campanha && x.anuncio && x.criado && x.criado.slice(0, 7) === mes && mesmoCriativo(x, v)).length;
+    return inv / Math.max(1, n);
+  }
+  function renderOnline(vs, ehOnline) {
+    const per = perAtual(), ant = periodoAnt();
+    const on = vs.filter(ehOnline);
+    const nomePer = est.periodo === 'custom' ? textoPer() : nomeMes(per ? per.k : mesDe(0));
+    $('#on-sub').textContent = 'Lead de anúncio, site, WhatsApp do site ou LAIS · ' + nomePer + (est.canal === 'house' ? ' · só House' : est.canal === 'parceiro' ? ' · só parceiros' : '');
+    // comparativo: vendas online e investimento do período anterior (mesmo canal)
+    const vsAnt = ant ? V.filter((v) => noAnt(v.ganhoEm, ant) && doCanal(v)) : [];
+    const onAnt = vsAnt.filter(ehOnline);
+    const inv = per ? investido(per) : 0, invAnt = ant ? investido(ant) : 0;
+    const cpv = on.length && inv ? inv / on.length : null, cpvAnt = onAnt.length && invAnt ? invAnt / onAnt.length : null;
+    const pctTxt = (a, b) => b ? Math.round(100 * (a - b) / b) : null;
+    const dv = pctTxt(on.length, onAnt.length), dc = cpv && cpvAnt ? pctTxt(cpv, cpvAnt) : null;
+    const nomeAnt = ant ? ant.nome : '';
+    const mx = Math.max(1, on.length, onAnt.length);
+    const vgvOn = soma(on), vgv = soma(vs);
+    $('#on-kpis').innerHTML =
+      '<div class="kpi"><span class="eyebrow">Vendas online</span><span class="v">' + on.length + '</span><span class="s">de ' + un(vs.length) + ' ' + textoPer() + (vs.length ? ' · ' + Math.round(100 * on.length / vs.length) + '%' : '') + '</span></div>' +
+      '<div class="kpi"><span class="eyebrow">VGV online</span><span class="v">' + (vgvOn ? fmtR(vgvOn) : 'R$ 0') + '</span><span class="s">' + (vgv ? Math.round(100 * vgvOn / vgv) + '% do VGV ' + textoPer() + ' (' + fmtR(vgv) + ')' : 'nenhuma venda ' + textoPer()) + '</span></div>' +
+      '<div class="kpi"><span class="eyebrow">Custo por venda online</span><span class="v">' + (cpv ? brl(cpv) : '—') + '</span><span class="s">' +
+        (inv ? fmtR(inv) + ' em anúncios ÷ ' + un(on.length) : 'sem investimento registrado') +
+        (dc !== null ? ' · <span class="' + (dc <= 0 ? 'bom' : 'ruim') + '">' + (dc <= 0 ? '▼ ' : '▲ ') + Math.abs(dc) + '% vs ' + esc(nomeAnt) + '</span>' : '') + '</span></div>' +
+      '<div class="kpi"><span class="eyebrow">Comparativo com ' + esc(nomeAnt === 'período anterior' ? 'o período anterior' : nomeAnt) + '</span>' +
+        (ant ? '<div class="on-cmp"><div><b>' + onAnt.length + '</b><i style="height:' + Math.max(3, Math.round(46 * onAnt.length / mx)) + 'px"></i>' + esc(nomeAnt === 'período anterior' ? 'antes' : nomeAnt) + '</div>' +
+          '<div class="at"><b>' + on.length + '</b><i style="height:' + Math.max(3, Math.round(46 * on.length / mx)) + 'px"></i>' + esc(est.periodo === 'custom' ? 'agora' : nomeMes(per ? per.k : mesDe(0))) + '</div></div>' +
+          '<span class="s">' + (dv === null ? (on.length ? 'nenhuma venda online antes' : 'sem vendas online nos dois') : '<span class="' + (dv >= 0 ? 'up' : 'ruim') + '">' + (dv >= 0 ? '▲ +' : '▼ ') + dv + '%</span> vendas online') + '</span>'
+          : '<span class="s">escolha as datas</span>') + '</div>';
+    // resumo por origem
+    const os = on.map((v) => ({ v, o: origem(v) }));
+    const nMeta = os.filter((x) => x.o.base === 'meta').length, nWa = os.filter((x) => x.o.base === 'wa').length;
+    const nLais = os.filter((x) => x.o.lais).length, nOutro = os.length - nMeta - nWa;
+    $('#on-orig').innerHTML = !on.length ? '' :
+      (nMeta ? '<span>' + svg('ic-meta', '#1877f2') + 'Anúncio Meta <b>' + nMeta + '</b></span>' : '') +
+      (nWa ? '<span>' + svg('ic-wa', '#1faa52') + 'WhatsApp do site <b>' + nWa + '</b></span>' : '') +
+      (nOutro ? '<span>' + svg('ic-web', 'var(--accent)') + 'Site, Google e outros <b>' + nOutro + '</b></span>' : '') +
+      (nLais ? '<span>' + svg('ic-lais', '#5b4bb7') + 'Passaram pela LAIS <b>' + nLais + '</b></span>' : '');
+    // um card por venda, da mais recente para a mais antiga
+    const tagMeta = '<em>' + svg('ic-meta', '#1877f2') + 'Anúncio Meta</em>', tagLais = '<em>' + svg('ic-lais', '#5b4bb7') + 'LAIS</em>';
+    $('#on-cards').innerHTML = !on.length ? '<p class="empty-state">Nenhuma venda de lead online ' + textoPer() + '.</p>' : os.map(({ v, o }) => {
+      const img = o.anuncio ? imgDe(v) : null, custo = custoDaVenda(v);
+      let mid;
+      if (img) mid = '<div class="on-mid"><img src="' + esc(img) + '" alt="Criativo ' + esc(v.anuncio) + '" loading="lazy"><div class="on-tag">' + (o.base === 'meta' ? tagMeta : '') + (o.lais ? tagLais : '') + '</div></div>';
+      else if (o.lais) mid = '<div class="on-mid lais">' + svg('ic-lais') + '<span class="rot">' + (o.base === 'meta' ? 'Formulário Meta' : o.base === 'wa' ? 'WhatsApp do site' : esc(v.fonte.replace(/\s*·\s*LAIS$/i, ''))) + ' → LAIS</span><div class="on-tag">' +
+        (o.base === 'meta' ? '<em>' + svg('ic-meta', '#1877f2') + 'Meta</em>' : o.base === 'wa' ? '<em>' + svg('ic-wa', '#1faa52') + 'WhatsApp</em>' : '') + tagLais + '</div></div>';
+      else if (o.base === 'wa') mid = '<div class="on-mid wa">' + svg('ic-wa') + '<span class="rot">WhatsApp do site</span></div>';
+      else if (o.base === 'meta') mid = '<div class="on-mid">' + svg('ic-meta', '#1877f2') + '<span class="rot">' + esc(o.anuncio ? 'Anúncio sem imagem' : 'Formulário Meta') + '</span></div>';
+      else mid = '<div class="on-mid web">' + svg('ic-web') + '<span class="rot">' + esc(v.fonte || 'Online') + '</span></div>';
+      const quem = (o.anuncio ? 'Criativo “' + v.anuncio.replace(/^AD [A-Z]\s*\|\s*TZ\s*\|\s*[^|]+\|\s*/i, '').trim() + '” · ' : '') + (v.quem || '—');
+      const ct = custo ? '<span class="on-custo">custo da venda<b>' + brl(custo) + '</b></span>'
+        : '<span class="on-custo sem">custo da venda<b>' + (o.anuncio ? 'investimento não encontrado' : o.base === 'meta' ? 'anúncio não identificado' : 'sem mídia direta') + '</b></span>';
+      return '<article class="on-card">' + mid + '<div class="on-cb"><div class="on-cli"><a href="' + PORTAL + '/crm/deal/details/' + v.id + '/" target="_blank" rel="noopener">' + esc(v.cliente) + '</a></div>' +
+        '<div class="on-emp">' + esc(nomeEmp(v.empreendimento)) + ' · ' + dataBR(v.ganhoEm).slice(0, 5) + '</div><div class="on-quem">' + esc(quem) + '</div>' +
+        '<div class="on-lin"><span class="on-val">' + brl(v.valor) + '</span>' + ct + '</div></div></article>';
+    }).join('');
+  }
 
   const mesDe = (desloc) => { const h = new Date(); const d = new Date(h.getFullYear(), h.getMonth() + desloc, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
   function noPeriodo(iso) {
@@ -2636,13 +2793,21 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, var(--surface)
     const filtrada = !!(sel || soOn);
     $('#c-lista-titulo').innerHTML = filtrada ? esc((sel ? ROT[sel.tipo] + nomeSel() : 'Vendas') + (soOn ? ' · só leads online' : '')) + ' (' + lista.length + ') <span class="filtro-chip"><button type="button" id="c-limpar">Mostrar todas ✕</button></span>' : (est.canal === 'house' ? 'Vendas House' : est.canal === 'parceiro' ? 'Vendas de parceiros' : 'Todas as vendas') + ' (' + vs.length + ')';
     if (filtrada) $('#c-limpar').onclick = () => { sel = null; soOn = false; render(); };
+    // recolhida: 3 vendas + "Ver todas" (com filtro de gráfico aberto, mostra todas as filtradas)
+    const abrir = filtrada || verTodas, mostrar = abrir ? lista : lista.slice(0, 3);
+    const bMais = $('#c-vendas-mais');
+    bMais.hidden = filtrada || lista.length <= 3;
+    bMais.textContent = verTodas ? 'Mostrar só as 3 mais recentes ▴' : 'Ver todas as ' + lista.length + ' vendas ▾';
+    bMais.onclick = () => { verTodas = !verTodas; render(); if (!verTodas) $('#c-lista-titulo').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
     $('#c-vendas').innerHTML = lista.length ? '<thead><tr><th>Vendido em</th><th>Cliente</th><th>Canal</th><th>Quem vendeu</th><th class="r">Valor</th></tr></thead><tbody>' +
-      lista.map((v) => '<tr><td class="num"><strong>' + dataBR(v.ganhoEm) + '</strong></td>' +
+      mostrar.map((v) => '<tr><td class="num"><strong>' + dataBR(v.ganhoEm) + '</strong></td>' +
         '<td class="wrap-cell"><a href="' + PORTAL + '/crm/deal/details/' + v.id + '/" target="_blank" rel="noopener">' + esc(v.cliente) + '</a><div class="sub">' + esc(nomeEmp(v.empreendimento)) + '</div></td>' +
         '<td>' + (v.canal === 'house' ? '<span class="chip house">House</span>' : '<span class="chip parc">Parceiro</span>') + '</td>' +
         '<td>' + esc(v.quem || '—') + '</td><td class="r num">' + brl(v.valor) + '</td></tr>').join('') +
-      '<tr class="total"><td colspan="4">Total</td><td class="r num">' + brl(soma(lista)) + '</td></tr></tbody>'
+      '<tr class="total"><td colspan="4">Total' + (mostrar.length < lista.length ? ' (das ' + lista.length + ' vendas)' : '') + '</td><td class="r num">' + brl(soma(lista)) + '</td></tr></tbody>'
       : '<tr><td class="empty-state">Nenhuma venda ' + textoPer() + '.</td></tr>';
+
+    renderOnline(vs, ehOnline);
 
     // Mês a mês (sempre todos os meses)
     const meses = [...new Set([...L.map((l) => l.criado.slice(0, 7)), ...V.map((v) => v.ganhoEm.slice(0, 7))])].sort().reverse();
@@ -2661,10 +2826,12 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, var(--surface)
   window.addEventListener('dados-carregados', (e) => {
     const d = e.detail; PORTAL = d.portal || PORTAL;
     L = (d.negocios || []).filter((l) => l.criado >= '2026-10-01'); // base do Bitrix começa em 01/10/2026 (exceções antigas do ajustes.json ficam fora da contagem de leads)
-    const house = (d.negocios || []).filter((l) => l.ganhoEm).map((l) => ({ id: l.id, cliente: l.cliente, empreendimento: l.empreendimento, valor: l.valor, ganhoEm: l.ganhoEm, canal: 'house', quem: l.corretor, fonte: l.fonte, campanha: l.campanha }));
+    const house = (d.negocios || []).filter((l) => l.ganhoEm).map((l) => ({ id: l.id, cliente: l.cliente, empreendimento: l.empreendimento, valor: l.valor, ganhoEm: l.ganhoEm, canal: 'house', quem: l.corretor, fonte: l.fonte, campanha: l.campanha, anuncio: l.anuncio, lais: l.lais, criado: l.criado }));
     const ids = new Set(house.map((v) => String(v.id)));
-    const parc = (d.parceiros || []).filter((p) => !ids.has(String(p.id))).map((p) => ({ id: p.id, cliente: p.cliente, empreendimento: p.empreendimento, valor: p.valor, ganhoEm: p.ganhoEm, canal: 'parceiro', quem: p.imobiliaria || 'Imobiliária não informada', fonte: p.fonte, campanha: p.campanha }));
+    const parc = (d.parceiros || []).filter((p) => !ids.has(String(p.id))).map((p) => ({ id: p.id, cliente: p.cliente, empreendimento: p.empreendimento, valor: p.valor, ganhoEm: p.ganhoEm, canal: 'parceiro', quem: p.imobiliaria || 'Imobiliária não informada', fonte: p.fonte, campanha: p.campanha, anuncio: p.anuncio, lais: p.lais, criado: p.criado }));
     V = house.concat(parc);
+    CRI = (d.criativos || []).filter((c) => c && c.anuncio);
+    ANUN = (d.investimento && d.investimento.anuncios) || [];
     render();
   });
 })();
@@ -3132,8 +3299,10 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, var(--surface)
     visitas: '<circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/>',
     mais: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>'
   };
-  var PRINC = [['op', 'Operação'], ['funil', 'Funil'], ['vendas', 'Vendas'], ['visitas', 'Visitas']];
-  var MAIS = [['ativ', 'Atividades'], ['parceiros', 'Vendas Parceiros'], ['consolidado', 'Vendas Total'], ['busca', 'Buscar lead']];
+  // 01/12/2026: no celular, "Vendas" da barra = Vendas Total; Vendas House e Vendas Parceiros ficam no "Mais"
+  IC.consolidado = IC.vendas;
+  var PRINC = [['op', 'Operação'], ['funil', 'Funil'], ['consolidado', 'Vendas'], ['visitas', 'Visitas']];
+  var MAIS = [['ativ', 'Atividades', 'Atividades'], ['vendas', 'Vendas House', 'House'], ['parceiros', 'Vendas Parceiros', 'Parceiros'], ['busca', 'Buscar lead', 'Buscar']];
   function svg(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + IC[k] + '</svg>'; }
   function abrirAba(v) { var b = document.getElementById('tab-' + v); if (b) b.click(); window.scrollTo(0, 0); fecharTudo(); }
 
@@ -3158,7 +3327,7 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, var(--surface)
     var noMais = MAIS.some(function (p) { return p[0] === v; });
     nav.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-current', String(b.dataset.v === v || (noMais && b.dataset.v === 'mais'))); });
     var bm = nav.querySelector('[data-v="mais"] span');
-    bm.textContent = noMais ? MAIS.filter(function (p) { return p[0] === v; })[0][1].split(' ')[0] : 'Mais';
+    bm.textContent = noMais ? MAIS.filter(function (p) { return p[0] === v; })[0][2] : 'Mais';
     mais.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-current', String(b.dataset.v === v)); });
   }
   new MutationObserver(marcarAtual).observe(document.querySelector('.tabs'), { attributes: true, subtree: true, attributeFilter: ['aria-selected'] });
