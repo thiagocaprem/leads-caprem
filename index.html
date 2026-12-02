@@ -1466,9 +1466,21 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, var(--surface)
   function renderCorretores(ls) {
     ultCor = ls;
     const grupos = {}, repassou = {};
+    ls.forEach((l) => { (grupos[val(l, 'corretor')] ||= []).push(l); });
+    // O comentário do Robô traz um nome curto ("Kayck Matheus", "Lívia Coelho"); o responsável vem com o nome completo
+    // do cadastro ("Kayck Matheus Silva Machado"). Junta pelo nome completo: sem acento, todas as palavras do curto nele.
+    // (iniciais também valem: "Leonardo Moreira A. C. Siqueira" = "Leonardo Moreira Almeida Calixto Siqueira")
+    const palavras = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\./g, ' ').toLowerCase().split(/\s+/).filter(Boolean);
+    const conhecidos = [...new Set([...Object.keys(grupos), ...((DATA && DATA.negocios) || []).map((l) => l.corretor).filter(Boolean)])];
+    const nomeCor = {};
+    const casar = (n) => {
+      if (n in nomeCor) return nomeCor[n];
+      const p = palavras(n);
+      const achou = conhecidos.filter((c) => { const pc = palavras(c); return pc[0] === p[0] && p.every((w) => w.length === 1 ? pc.some((x) => x[0] === w) : pc.includes(w)); });
+      return (nomeCor[n] = achou.length === 1 ? achou[0] : n);
+    };
     ls.forEach((l) => {
-      (grupos[val(l, 'corretor')] ||= []).push(l);
-      (l.repasses || []).forEach((r) => { repassou[r.nome] = (repassou[r.nome] || 0) + 1; });
+      (l.repasses || []).forEach((r) => { const n = casar(r.nome); repassou[n] = (repassou[n] || 0) + 1; });
     });
     Object.keys(repassou).forEach((n) => { grupos[n] ||= []; });
     const linhas = Object.entries(grupos).map(([nome, g]) => {
