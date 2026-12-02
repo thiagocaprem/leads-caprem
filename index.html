@@ -1455,7 +1455,16 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, var(--surface)
 
   // Tempo do corretor: desde que o lead chegou a ele (depois de redistribuições), não desde a entrada do lead
   const minCor = (l) => l.minutosCorretor != null ? l.minutosCorretor : l.minutos;
+  // Ordenação da tabela por corretor: clique no título (Leads / Perdeu / Média)
+  let ordCor = 'med', ultCor = [];
+  document.addEventListener('click', (e) => {
+    const th = e.target.closest && e.target.closest('#t-corretores th[data-ord]');
+    if (!th) return;
+    ordCor = th.dataset.ord;
+    renderCorretores(ultCor);
+  });
   function renderCorretores(ls) {
+    ultCor = ls;
     const grupos = {}, repassou = {};
     ls.forEach((l) => {
       (grupos[val(l, 'corretor')] ||= []).push(l);
@@ -1467,14 +1476,21 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, var(--surface)
       return { nome, total: g.length, n: mins.length, med: avg(mins), max: mins.length ? Math.max(...mins) : null,
         g: mins.filter((x) => x <= 15).length, w: mins.filter((x) => x > 15 && x <= 60).length, c: mins.filter((x) => x > 60).length,
         pend: g.filter((l) => l.status === 'pendente').length, rep: repassou[nome] || 0 };
-    }).sort((a, b) => (a.med ?? 1e9) - (b.med ?? 1e9) || b.total - a.total);
+    }).sort((a, b) => ordCor === 'rep' ? (b.rep - a.rep || (a.med ?? 1e9) - (b.med ?? 1e9))
+      : ordCor === 'total' ? (b.total - a.total || (a.med ?? 1e9) - (b.med ?? 1e9))
+      : ((a.med ?? 1e9) - (b.med ?? 1e9) || b.total - a.total));
     if (!linhas.length) { $('#t-corretores').innerHTML = '<tr><td class="empty-state">Nenhum lead no período.</td></tr>'; return; }
-    $('#t-corretores').innerHTML = '<thead><tr><th>Corretor</th><th class="r">Leads</th><th class="r">Média</th><th class="r">Pior</th><th class="r" title="Leads que chegaram ao corretor e foram redistribuídos porque ele não movimentou o card em 10 minutos">Não atendeu em 10 min</th></tr></thead><tbody>' +
+    // Nome curto (primeiro + último) para sobrar largura aos números; nome completo no title
+    const curtoCor = (n) => { const p = String(n).trim().split(/\s+/); return p.length > 2 ? p[0] + ' ' + p[p.length - 1] : String(n); };
+    const thOrd = (k, rot, dica, extra) => '<th class="r" data-ord="' + k + '" style="cursor:pointer;white-space:nowrap' + (ordCor === k ? ';color:var(--ink,inherit)' : '') + '" title="' + dica + '">' + (ordCor === k ? '▼ ' : '') + rot + (extra || '') + '</th>';
+    $('#t-corretores').innerHTML = '<thead><tr><th>Corretor</th>' +
+      thOrd('total', 'Leads', 'Clique para ordenar por quem recebeu mais leads') +
+      thOrd('rep', 'Perdeu', 'Leads que chegaram ao corretor e foram redistribuídos porque ele não movimentou o card em 10 minutos. Clique para ordenar por quem mais perdeu', '<div class="sub" style="font-weight:400;font-size:11px">não atendeu em 10 min</div>') +
+      thOrd('med', 'Média', 'Clique para ordenar pelo atendimento mais rápido') + '</tr></thead><tbody>' +
       linhas.map((r) => {
-        return '<tr><td>' + esc(r.nome) + (r.pend ? ' <span class="chip crit">' + r.pend + ' aguardando</span>' : '') + '</td><td class="r num">' + r.total + '</td>' +
-          '<td class="r">' + (r.med == null ? '<span class="sub">—</span>' : '<span class="chip ' + faixa(r.med) + '">' + fmtMin(r.med) + '</span>') + '</td>' +
-          '<td class="r num sub">' + fmtMin(r.max) + '</td>' +
-          '<td class="r">' + (r.rep ? '<span class="chip crit">' + r.rep + (r.rep === 1 ? ' lead' : ' leads') + '</span>' : '<span class="sub">—</span>') + '</td></tr>';
+        return '<tr><td title="' + esc(r.nome) + '">' + esc(curtoCor(r.nome)) + (r.pend ? ' <span class="chip crit">' + r.pend + ' aguardando</span>' : '') + '</td><td class="r num">' + r.total + '</td>' +
+          '<td class="r">' + (r.rep ? '<span class="chip crit">' + r.rep + '</span>' : '<span class="sub">—</span>') + '</td>' +
+          '<td class="r">' + (r.med == null ? '<span class="sub">—</span>' : '<span class="chip ' + faixa(r.med) + '">' + fmtMin(r.med) + '</span>') + '</td></tr>';
       }).join('') + '</tbody>';
   }
 
