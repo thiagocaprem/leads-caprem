@@ -2270,10 +2270,10 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, var(--surface)
     if (sel) $('#hv-limpar').onclick = () => { sel = null; render(); };
     const bxh = $('#hv-exportar'); bxh.disabled = !lst.length;
     bxh.onclick = () => window.baixarXlsx('Vendas House ' + (sel ? selTxt.replace(/\//g, '-') + ' ' : '') + (est.regional ? est.regional + ' ' : '') + textoPer().replace(/\//g, '-'), 'Vendas House',
-      ['Vendido em', 'Cliente', 'Telefone', 'Empreendimento', 'Entrou em (safra)', 'Dias até a venda', 'Tipo de venda', 'Fonte de Origem', 'Campanha', 'Criativo', 'Corretor', 'Regional', 'Valor', 'Link do card'],
-      lst.map((l) => [{ data: l.ganhoEm }, l.cliente || '', l.telefone || '', l.empreendimento || '', { data: l.criado }, dias(l.criado, l.ganhoEm), l.tipoVenda || '',
+      ['Vendido em', 'Cliente', 'Telefone', 'Empreendimento', 'Unidade', 'Entrou em (safra)', 'Dias até a venda', 'Tipo de venda', 'Fonte de Origem', 'Campanha', 'Criativo', 'Corretor', 'Regional', 'Valor', 'Link do card'],
+      lst.map((l) => [{ data: l.ganhoEm }, l.cliente || '', l.telefone || '', l.empreendimento || '', l.unidade || '', { data: l.criado }, dias(l.criado, l.ganhoEm), l.tipoVenda || '',
         l.fonte || '', l.campanha || '', l.anuncio || '', l.corretor || '', regDe(l), { rs: l.valor || 0 }, PORTAL + '/crm/deal/details/' + l.id + '/']),
-      [12, 28, 22, 30, 14, 10, 12, 30, 40, 36, 26, 14, 16, 44]);
+      [12, 28, 22, 30, 14, 14, 10, 12, 30, 40, 36, 26, 14, 16, 44]);
     const hm = $('#hv-mais');
     hm.hidden = lst.length <= 5;
     hm.textContent = verTodas ? 'Mostrar só as 5 mais recentes' : 'Ver todas as ' + lst.length + ' vendas';
@@ -2546,10 +2546,10 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, var(--surface)
     const bxp = $('#p-exportar'); bxp.disabled = !vs.length;
     const perTxt = est.periodo === 'mes' ? nomeMes(mesDe(0)) : est.periodo === 'ant' ? nomeMes(mesDe(-1)) : est.periodo === 'tudo' ? 'todo o período' : dataBR(est.de) + ' a ' + dataBR(est.ate);
     bxp.onclick = () => window.baixarXlsx('Vendas Parceiros ' + (est.imob ? est.imob + ' ' : '') + perTxt.replace(/\//g, '-'), 'Vendas Parceiros',
-      ['Vendido em', 'Cliente', 'Telefone', 'Empreendimento', 'Imobiliária', 'Tipo', 'Entrou como lead em', 'Dias até a venda', 'Fonte de Origem', 'Campanha', 'Responsável', 'Valor', 'Link do card'],
-      vs.map((p) => [{ data: p.ganhoEm }, p.cliente || '', p.telefone || '', p.empreendimento || '', imobDe(p), p.origem === 'lead' ? 'Lead nosso' : 'Venda direta',
+      ['Vendido em', 'Cliente', 'Telefone', 'Empreendimento', 'Unidade', 'Imobiliária', 'Tipo', 'Entrou como lead em', 'Dias até a venda', 'Fonte de Origem', 'Campanha', 'Responsável', 'Valor', 'Link do card'],
+      vs.map((p) => [{ data: p.ganhoEm }, p.cliente || '', p.telefone || '', p.empreendimento || '', p.unidade || '', imobDe(p), p.origem === 'lead' ? 'Lead nosso' : 'Venda direta',
         p.criado ? { data: p.criado } : '', p.criado ? dias(p.criado, p.ganhoEm) : '', p.fonte || '', p.campanha || '', p.responsavel || '', { rs: p.valor || 0 }, PORTAL + '/crm/deal/details/' + p.id + '/']),
-      [12, 28, 22, 30, 24, 14, 14, 10, 30, 40, 26, 16, 44]);
+      [12, 28, 22, 30, 14, 24, 14, 14, 10, 30, 40, 26, 16, 44]);
     const nImob = new Set(vs.filter((p) => p.imobiliaria).map((p) => p.imobiliaria)).size;
     $('#p-kpis').innerHTML = [
       kpi('VGV total', vs.length ? fmtR(soma(vs)) : 'R$ 0', vs.length ? brl(soma(vs)) : 'nenhuma venda no período'),
