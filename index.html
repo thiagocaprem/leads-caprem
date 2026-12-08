@@ -1993,7 +1993,7 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, var(--surface)
     $('#s-vendas-titulo').textContent = (porDatas() ? 'Vendas ' + emSafra() + ' e de qual safra vieram' : mesVenda ?'Vendas em ' + nomeSafra(mesVenda) + ' e de qual safra vieram' : 'Vendas e de qual safra vieram') + ' (' + vendasMes.length + ')';
     $('#s-vendas').innerHTML = vendas.length ? '<thead><tr><th>Vendido em</th><th>Cliente</th><th>Entrou na safra</th><th>Tempo até a venda</th><th>Fonte de Origem</th><th>Corretor</th><th class="r">Valor</th></tr></thead><tbody>' +
       vendas.map((l) => '<tr><td class="num"><strong>' + dataBR(l.ganhoEm) + '</strong></td>' +
-        '<td class="wrap-cell"><a href="' + D.portal + '/crm/deal/details/' + l.id + '/" target="_blank" rel="noopener">' + esc(l.cliente) + '</a><div class="sub">' + esc(l.empreendimento || '—') + '</div>' +
+        '<td class="wrap-cell"><a href="' + D.portal + '/crm/deal/details/' + l.id + '/" target="_blank" rel="noopener">' + esc(l.cliente) + '</a><div class="sub">' + esc(l.empreendimento || '—') + (l.unidade ? ' · ' + esc(l.unidade) : '') + '</div>' +
           (l.tipoVenda === 'Recompra' ? '<span class="chip re">Recompra · reativada' + (l.reativacao ? ' por ' + esc(l.reativacao) : '') + '</span>' +
             '<div class="hist">Cliente desde ' + nomeSafra(l.criado.slice(0, 7)) + (l.fonte ? ' (' + esc(l.fonte) + ')' : '') +
             (l.primeiraCompra ? ' · 1ª compra em ' + dataBR(l.primeiraCompra) : '') +
@@ -2280,7 +2280,7 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, var(--surface)
     hm.onclick = () => { verTodas = !verTodas; render(); };
     $('#hv-lista').innerHTML = lst.length ? '<thead><tr><th>Vendido em</th><th>Cliente</th><th>Entrou na safra</th><th>Tempo até a venda</th><th>Fonte de Origem</th><th>Corretor</th><th class="r">Valor</th></tr></thead><tbody>' +
       lst.slice(0, verTodas ? lst.length : 5).map((l) => { const ant = l.criado.slice(0, 7) < l.ganhoEm.slice(0, 7); return '<tr><td class="num"><strong>' + dataBR(l.ganhoEm) + '</strong></td>' +
-        '<td class="wrap-cell"><a href="' + PORTAL + '/crm/deal/details/' + l.id + '/" target="_blank" rel="noopener">' + esc(l.cliente) + '</a><div class="sub">' + esc(l.empreendimento || '—') + '</div>' +
+        '<td class="wrap-cell"><a href="' + PORTAL + '/crm/deal/details/' + l.id + '/" target="_blank" rel="noopener">' + esc(l.cliente) + '</a><div class="sub">' + esc(l.empreendimento || '—') + (l.unidade ? ' · ' + esc(l.unidade) : '') + '</div>' +
           (l.tipoVenda === 'Recompra' ? '<span class="chip re">Recompra</span>' : '') + '</td>' +
         '<td><span class="chip ' + (ant ? 'warn' : 'safra') + '">Safra ' + nomeMes(l.criado.slice(0, 7)) + '</span><div class="sub">' + (ant ? '<strong>safra anterior</strong> · ' : '') + 'entrou em ' + dataBR(l.criado) + '</div></td>' +
         '<td class="num">' + duracao(dias(l.criado, l.ganhoEm)) + '</td>' +
@@ -2520,7 +2520,7 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, var(--surface)
     const x = iso.slice(0, 10); return (!est.de || x >= est.de) && (!est.ate || x <= est.ate);
   }
   const imobDe = (p) => p.imobiliaria || SEMIMOB;
-  const link = (p) => '<a href="' + PORTAL + '/crm/deal/details/' + p.id + '/" target="_blank" rel="noopener">' + esc(p.cliente) + '</a><div class="sub">' + esc(p.empreendimento || '—') + '</div>';
+  const link = (p) => '<a href="' + PORTAL + '/crm/deal/details/' + p.id + '/" target="_blank" rel="noopener">' + esc(p.cliente) + '</a><div class="sub">' + esc(p.empreendimento || '—') + (p.unidade ? ' · ' + esc(p.unidade) : '') + '</div>';
   const kpi = (t, v, s) => '<div class="kpi"><span class="eyebrow">' + esc(t) + '</span><span class="v">' + esc(v) + '</span><span class="s">' + esc(s) + '</span></div>';
   const soma = (a) => a.reduce((s, p) => s + (p.valor || 0), 0);
 
