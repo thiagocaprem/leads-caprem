@@ -19,6 +19,50 @@ window.IMGS = {};
 window.BUSCA_SERVIDOR = true;
 (function () {
   var API = 'https://script.google.com/macros/s/AKfycbxePfM5w0tV72T1DtC8rqU4XRoPWbKxRzxpH8ydpURBdlHnwX_YSbUyFsmclTt_1CLIXA/exec';
+  // Senha de acesso (10/12/2026): digitada uma vez e guardada no aparelho; vai em todo pedido (&k=). Se o servidor
+  // recusar (senha trocada ou errada), apaga a senha e as cópias locais dos dados e mostra a tela de senha.
+  var CHAVE = 'leads-caprem-senha', senha = '';
+  try { senha = localStorage.getItem(CHAVE) || ''; } catch (e) {}
+  var K = function () { return '&k=' + encodeURIComponent(senha); };
+  var NEGADO = '{"erroSenha":true}';
+  function conferir(t) { if (t === NEGADO) { pedirSenha(); throw new Error('senha'); } return t; }
+  function pedirSenha(erro) {
+    try { localStorage.removeItem(CHAVE); } catch (e) {}
+    try { indexedDB.deleteDatabase('leads-caprem-dados'); indexedDB.deleteDatabase('leads-caprem-busca'); } catch (e) {}
+    var c = document.getElementById('senha-tela');
+    if (!c) {
+      c = document.createElement('div');
+      c.id = 'senha-tela';
+      c.setAttribute('style', 'position:fixed;inset:0;z-index:2147483647;background:#0a2416;display:flex;align-items:center;justify-content:center;font-family:Montserrat,Arial,sans-serif;padding:16px');
+      c.innerHTML = '<form style="background:#fff;border-radius:16px;padding:28px 24px;width:100%;max-width:340px;box-shadow:0 10px 40px rgba(0,0,0,.35);text-align:center">' +
+        '<svg viewBox="0 0 100 88" width="54" height="48" aria-hidden="true"><polygon points="0,0 29,0 65,44 29,88 0,88" fill="#126434"/><polygon points="37,0 100,0 100,88 37,88 73,44" fill="#E9C21C"/></svg>' +
+        '<div style="font-weight:800;font-size:22px;color:#0a2416;margin:10px 0 2px">Leads CAPREM</div>' +
+        '<div style="color:#5b6b62;font-size:14px;margin-bottom:18px">Digite a senha de acesso dos gestores</div>' +
+        '<input id="senha-campo" type="password" autocomplete="current-password" aria-label="Senha de acesso" placeholder="Senha" style="width:100%;box-sizing:border-box;font-size:17px;padding:12px 14px;border:1.5px solid #c9d3cd;border-radius:10px;outline-color:#126434">' +
+        '<div id="senha-erro" role="alert" style="color:#b3261e;font-size:13px;min-height:18px;margin:8px 0 4px"></div>' +
+        '<button type="submit" style="width:100%;font-size:16px;font-weight:700;padding:12px;border:0;border-radius:10px;background:#126434;color:#fff;cursor:pointer">Entrar</button>' +
+        '</form>';
+      var montar = function () {
+        document.body.appendChild(c);
+        var f = c.querySelector('form'), campo = c.querySelector('#senha-campo'), msg = c.querySelector('#senha-erro');
+        f.onsubmit = function (ev) {
+          ev.preventDefault();
+          var tent = campo.value.trim(); if (!tent) return;
+          msg.textContent = 'Conferindo…';
+          fetch(API + '?formato=senha&k=' + encodeURIComponent(tent) + '&t=' + Date.now(), { credentials: 'omit' })
+            .then(function (r) { return r.text(); })
+            .then(function (t) {
+              if (t.indexOf('"ok"') >= 0) { try { localStorage.setItem(CHAVE, tent); } catch (e) {} location.reload(); }
+              else { msg.textContent = 'Senha incorreta'; campo.select(); }
+            })
+            .catch(function () { msg.textContent = 'Sem conexão. Tente de novo.'; });
+        };
+        setTimeout(function () { campo.focus(); }, 50);
+      };
+      if (document.body) montar(); else document.addEventListener('DOMContentLoaded', montar);
+    }
+    if (erro) { var m = document.getElementById('senha-erro'); if (m) m.textContent = erro; }
+  }
   // 01/12/2026: dados compactados (gzip+base64, ~0,35 MB em vez de 2,6 MB) quando o navegador sabe descompactar
   var Z = typeof DecompressionStream === 'function' ? '&z=1' : '';
   var rotas = {
@@ -33,8 +77,9 @@ window.BUSCA_SERVIDOR = true;
   var pegar = function (q) {
     var ctl = q.indexOf('formato=bloco') >= 0 && window.AbortController ? new AbortController() : null;
     var tempo = ctl ? setTimeout(function () { ctl.abort(); }, 30000) : null;
-    return fetch(API + q, ctl ? { credentials: 'omit', signal: ctl.signal } : { credentials: 'omit' })
+    return fetch(API + q + K(), ctl ? { credentials: 'omit', signal: ctl.signal } : { credentials: 'omit' })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .then(conferir)
       .finally(function () { if (tempo) clearTimeout(tempo); });
   };
   // texto compactado (não começa com "{") → descompacta; vazio ou JSON puro passam direto
@@ -58,10 +103,11 @@ window.BUSCA_SERVIDOR = true;
   function pegarDados(q, tent) {
     if (!window.AbortController) return pegar(q);
     var ctl = new AbortController(), tempo = setTimeout(function () { ctl.abort(); }, (tent || 1) === 1 ? 12000 : 20000);
-    return fetch(API + q + '&t=' + Date.now(), { credentials: 'omit', signal: ctl.signal })
+    return fetch(API + q + K() + '&t=' + Date.now(), { credentials: 'omit', signal: ctl.signal })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .then(conferir)
       .finally(function () { clearTimeout(tempo); })
-      .catch(function (e) { if ((tent || 1) >= 3) throw e; return pegarDados(q, (tent || 1) + 1); });
+      .catch(function (e) { if ((tent || 1) >= 3 || e.message === 'senha') throw e; return pegarDados(q, (tent || 1) + 1); });
   }
   function chamar(fn, arg) {
     var f = fn === 'getDados' ? pegarDados(rotas[fn](arg)) : pegar(rotas[fn](arg));
