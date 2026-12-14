@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Leads CAPREM">
+<meta name="apple-mobile-web-app-title" content="Comercial CAPREM">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
@@ -25,6 +25,8 @@ window.BUSCA_SERVIDOR = true;
   try { senha = localStorage.getItem(CHAVE) || ''; } catch (e) {}
   var K = function () { return '&k=' + encodeURIComponent(senha); };
   var NEGADO = '{"erroSenha":true}';
+  var esperando = []; // pedidos recusados por senha: refeitos quando a senha certa for digitada
+  var depoisDaSenha = function () { return new Promise(function (r) { esperando.push(r); }); };
   function conferir(t) { if (t === NEGADO) { pedirSenha(); throw new Error('senha'); } return t; }
   function pedirSenha(erro) {
     try { localStorage.removeItem(CHAVE); } catch (e) {}
@@ -33,10 +35,11 @@ window.BUSCA_SERVIDOR = true;
     if (!c) {
       c = document.createElement('div');
       c.id = 'senha-tela';
-      c.setAttribute('style', 'position:fixed;inset:0;z-index:2147483647;background:#0a2416;display:flex;align-items:center;justify-content:center;font-family:Montserrat,Arial,sans-serif;padding:16px');
+      // caixa no TOPO (no Sites o quadro é bem alto: centralizada, ela ficava fora da tela)
+      c.setAttribute('style', 'position:fixed;inset:0;z-index:2147483647;background:#0a2416;display:flex;align-items:flex-start;justify-content:center;font-family:Montserrat,Arial,sans-serif;padding:48px 16px 16px;box-sizing:border-box');
       c.innerHTML = '<form style="background:#fff;border-radius:16px;padding:28px 24px;width:100%;max-width:340px;box-shadow:0 10px 40px rgba(0,0,0,.35);text-align:center">' +
         '<svg viewBox="0 0 100 88" width="54" height="48" aria-hidden="true"><polygon points="0,0 29,0 65,44 29,88 0,88" fill="#126434"/><polygon points="37,0 100,0 100,88 37,88 73,44" fill="#E9C21C"/></svg>' +
-        '<div style="font-weight:800;font-size:22px;color:#0a2416;margin:10px 0 2px">Leads CAPREM</div>' +
+        '<div style="font-weight:800;font-size:22px;color:#0a2416;margin:10px 0 2px">Comercial CAPREM</div>' +
         '<div style="color:#5b6b62;font-size:14px;margin-bottom:18px">Digite a senha de acesso dos gestores</div>' +
         '<input id="senha-campo" type="password" autocomplete="current-password" aria-label="Senha de acesso" placeholder="Senha" style="width:100%;box-sizing:border-box;font-size:17px;padding:12px 14px;border:1.5px solid #c9d3cd;border-radius:10px;outline-color:#126434">' +
         '<div id="senha-erro" role="alert" style="color:#b3261e;font-size:13px;min-height:18px;margin:8px 0 4px"></div>' +
@@ -52,7 +55,8 @@ window.BUSCA_SERVIDOR = true;
           fetch(API + '?formato=senha&k=' + encodeURIComponent(tent) + '&t=' + Date.now(), { credentials: 'omit' })
             .then(function (r) { return r.text(); })
             .then(function (t) {
-              if (t.indexOf('"ok"') >= 0) { try { localStorage.setItem(CHAVE, tent); } catch (e) {} location.reload(); }
+              // senha certa: guarda, tira a tela e refaz os pedidos que foram recusados (sem recarregar a página)
+              if (t.indexOf('"ok"') >= 0) { senha = tent; try { localStorage.setItem(CHAVE, tent); } catch (e) {} c.remove(); var fs = esperando; esperando = []; fs.forEach(function (f) { f(); }); }
               else { msg.textContent = 'Senha incorreta'; campo.select(); }
             })
             .catch(function () { msg.textContent = 'Sem conexão. Tente de novo.'; });
@@ -94,7 +98,10 @@ window.BUSCA_SERVIDOR = true;
   window.esperarImgs = new Promise(function (r) { imgsFim = r; }); // a página só pede dados novos depois disso
   function pedirImgs() {
     if (imgsPedidas) return; imgsPedidas = true;
-    pegar('?formato=imgs').then(function (t) { Object.assign(window.IMGS, JSON.parse(t)); window.dispatchEvent(new Event('imgs-carregadas')); }).catch(function () {})
+    var usar = function (t) { Object.assign(window.IMGS, JSON.parse(t)); window.dispatchEvent(new Event('imgs-carregadas')); };
+    pegar('?formato=imgs').then(usar)
+      .catch(function (e) { if (e && e.message === 'senha') return depoisDaSenha().then(function () { return pegar('?formato=imgs').then(usar); }); })
+      .catch(function () {})
       .then(function () { imgsFim(); });
   }
   setTimeout(pedirImgs, 60000); // se os dados não vierem, pede as imagens assim mesmo
@@ -110,7 +117,8 @@ window.BUSCA_SERVIDOR = true;
       .catch(function (e) { if ((tent || 1) >= 3 || e.message === 'senha') throw e; return pegarDados(q, (tent || 1) + 1); });
   }
   function chamar(fn, arg) {
-    var f = fn === 'getDados' ? pegarDados(rotas[fn](arg)) : pegar(rotas[fn](arg));
+    var f = (fn === 'getDados' ? pegarDados(rotas[fn](arg)) : pegar(rotas[fn](arg)))
+      .catch(function (e) { if (e.message !== 'senha') throw e; return depoisDaSenha().then(function () { return fn === 'getDados' ? pegarDados(rotas[fn](arg)) : pegar(rotas[fn](arg)); }); });
     if (fn === 'getDados') f.then(pedirImgs, pedirImgs);
     return fn === 'getDados' || fn === 'atualizarSeVelho' ? f.then(abrir) : f;
   }
@@ -118,7 +126,7 @@ window.BUSCA_SERVIDOR = true;
     return new Proxy({}, { get: function (_, fn) { return function (arg) { chamar(fn, arg).then(ok, erro); }; } });
   } }; } } } };
 })();
-</script><title>Leads CAPREM</title>
+</script><title>Comercial CAPREM</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Oswald:wght@700&family=Source+Sans+3:wght@400;600;700&display=swap">
 <style>
@@ -768,7 +776,7 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, var(--surface)
   <header>
     <div>
       <div class="topo-marca"><svg class="logo" viewBox="0 0 100 88" aria-hidden="true"><polygon points="0,0 29,0 65,44 29,88 0,88" fill="#1f8a4a"/><polygon points="29,0 37,0 73,44 37,88 29,88 65,44" fill="#fff"/><polygon points="37,0 100,0 100,88 37,88 73,44" fill="#E9C21C"/></svg><div class="logo-txt"><b>CAPREM</b><span>construtora</span></div></div>
-      <h1>Leads CAPREM</h1>
+      <h1>Comercial CAPREM</h1>
       <p id="meta">Carregando dados…</p>
     </div>
     <div class="refresh" id="refresh" hidden>
